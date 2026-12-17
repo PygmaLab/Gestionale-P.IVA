@@ -1,8 +1,8 @@
 /* Service worker — Gestionale P.IVA
    Strategia: network-first per index.html (così gli aggiornamenti arrivano subito),
    cache-first per il resto. Permette di aprire l'app anche offline. */
-const CACHE = 'gestionale-piva-v16';
-const ASSETS = ['.', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const CACHE = 'gestionale-piva-v17';
+const ASSETS = ['.', 'index.html', 'vendor/supabase-js-2.112.3.js', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

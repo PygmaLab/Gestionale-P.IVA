@@ -14,7 +14,9 @@
   base-uri 'self';
   object-src 'none';
   form-action 'self';
-  script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+  script-src 'self' 'unsafe-inline';
+  frame-src 'none';
+  media-src 'none';
   style-src 'self' 'unsafe-inline';
   img-src 'self' data:;
   font-src 'self';
@@ -66,17 +68,18 @@
    L'arancione è tornato a fare SOLO l'accento: azioni primarie, link,
    stato attivo. Mai un fondale. */
 :root{
-  --bg:#f5f5f3; --card:#ffffff; --ink:#16161a; --muted:#6e6e73; --line:rgba(22,22,26,.12);
+  --bg:#f5f5f3; --card:#ffffff; --ink:#16161a; --muted:#63636a; --line:rgba(22,22,26,.12);   /* muted: >=4,7:1 anche su .btn e badge grigi */
   --accent:#ff6b1a; --accent-2:#ff8a3d;
-  --accent-ink:#c94f08;                       /* arancione leggibile su fondo chiaro */
+  --accent-ink:#b04300;                       /* arancione leggibile: 5,27 su --bg, 4,77 su .btn, 4,77 su accent-soft (calcolo WCAG) */
+  --on-accent:#16161a;                        /* testo sopra il riempimento arancione: 6,33 su #ff6b1a (il bianco farebbe 2,85) */
   --accent-soft:rgba(255,107,26,.10);
   --emph-bg:#16161a; --emph-ink:#f5f5f3;
   --emph-muted:rgba(245,245,243,.62); --emph-line:rgba(245,245,243,.16);
-  --ok:#15794a; --ok-soft:rgba(21,121,74,.11);
-  --blu:#0a63c9; --blu-soft:rgba(10,99,201,.10);
-  --danger:#c22d22; --danger-soft:rgba(194,45,34,.10);
-  --warn:#9a5b00; --warn-soft:rgba(154,91,0,.12);
-  --grigio:#6e6e73; --grigio-soft:rgba(110,110,115,.12);
+  --ok:#11693f; --ok-soft:rgba(21,121,74,.11);
+  --blu:#0a58b3; --blu-soft:rgba(10,99,201,.10);
+  --danger:#b3261b; --danger-soft:rgba(194,45,34,.10);
+  --warn:#8a5200; --warn-soft:rgba(154,91,0,.12);
+  --grigio:#5a5a61; --grigio-soft:rgba(110,110,115,.12);   /* testi di stato: >=4,99 sul proprio -soft */
   --kb:rgba(22,22,26,.04);
   --input:rgba(22,22,26,.04);
   --btn:rgba(22,22,26,.05);
@@ -89,12 +92,13 @@
   --bg:#0e0e10; --card:#1a1a1d; --ink:#f2f2f0; --muted:#98989d; --line:rgba(242,242,240,.14);
   --accent:#ff8340; --accent-2:#ffa066;
   --accent-ink:#ff9a62;
+  --on-accent:#16161a;                        /* 7,37 su #ff8340 */
   --accent-soft:rgba(255,131,64,.14);
   --emph-bg:#f2f2f0; --emph-ink:#16161a;
   --emph-muted:rgba(22,22,26,.60); --emph-line:rgba(22,22,26,.14);
   --ok:#43c98a; --ok-soft:rgba(67,201,138,.14);
   --blu:#5aa8ff; --blu-soft:rgba(90,168,255,.14);
-  --danger:#ff6f62; --danger-soft:rgba(255,111,98,.14);
+  --danger:#ff8277; --danger-soft:rgba(255,111,98,.14);   /* 4,69 anche su riga scaduta */
   --warn:#e0a54a; --warn-soft:rgba(224,165,74,.14);
   --grigio:#98989d; --grigio-soft:rgba(152,152,157,.14);
   --kb:rgba(242,242,240,.05);
@@ -121,7 +125,7 @@ header{
   -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border-bottom:.5px solid var(--line);
 }
-.topbar{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px}
+.topbar{max-width:1240px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:14px}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.03em;white-space:nowrap;display:flex;align-items:center;gap:7px}
 .brand small{color:var(--muted);font-weight:500;letter-spacing:0}
 .brand-mark{height:22px;width:auto;flex-shrink:0}
@@ -148,34 +152,44 @@ header{
   background:var(--glass);
   -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border-top:.5px solid var(--line);
-  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
 }
 #tabbar .row{display:flex;max-width:520px;margin:0 auto}
+/* 6 voci su 390px: 11px è il massimo che lascia entrare "Preventivi" senza troncarla */
 #tabbar button{
-  flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:4px 0;color:var(--muted);font-size:10px;font-weight:600;border-radius:12px;
+  flex:1;min-width:0;min-height:49px;border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:4px 0;color:var(--muted);font-size:11px;font-weight:600;border-radius:12px;
 }
-#tabbar button.active{color:var(--accent)}
+#tabbar button.active{color:var(--accent-ink)}
+#tabbar button:focus-visible,.seg button:focus-visible,.iconbtn:focus-visible,.btn:focus-visible,.icon:focus-visible,.mv:focus-visible,.tgl:focus-visible,.lst-chip:focus-visible,.kb-tabs button:focus-visible,.step button:focus-visible,.info-i:focus-visible,.linkino-btn:focus-visible,.chart-mese:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 #tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* ============ LAYOUT ============ */
-main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+main{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 14px;flex-wrap:wrap}
 .sec-head:first-child{margin-top:4px}
-.sec-head h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.sec-head h1,.sec-head h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.sec-head h1:focus,.sec-head h2:focus{outline:none}
 .sec-head .sub{color:var(--muted);font-size:13px;font-weight:500}
 
 /* ============ BUTTONS ============ */
 .btn{
-  border:none;background:var(--btn);color:var(--accent);
+  border:none;background:var(--btn);color:var(--accent-ink);
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
   border-radius:99px;padding:9px 16px;font-weight:600;font-size:14px;
   transition:transform .1s,opacity .15s;
 }
 .btn:active{transform:scale(.96)}
-.btn.primary{background:var(--accent);color:#fff}
-.btn.mini{padding:6px 12px;font-size:12.5px}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.mini{padding:6px 12px;font-size:12.5px;min-height:36px}
 .ico{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .icon .ico{width:15px;height:15px;margin-right:0;vertical-align:middle}
+.btn.solo .ico,.mv .ico,.step .ico,.tgl .ico{margin:0}
+.mv .ico{width:16px;height:16px}
+.tgl .ico{width:12px;height:12px;vertical-align:-1px}
+.res-ch .ico{width:16px;height:16px;margin:0;vertical-align:-3px}
+.kcard-date .ico,.linkino .ico,.chip .ico{width:12px;height:12px;margin-right:3px;vertical-align:-1px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .btn.mini .ico{width:11px;height:11px;margin-right:5px;vertical-align:-1px}
 .btn.danger{color:var(--danger);background:var(--danger-soft)}
 .btn.neutro{color:var(--ink)}
@@ -235,15 +249,55 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 .sd-nav b{min-width:92px;text-align:center;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
 .sd-cifre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
 .sd-cifre>div{background:var(--input);border-radius:14px;padding:12px;min-width:0}
-.sd-cifre .k{display:block;font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sd-cifre .k{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .sd-cifre .v{display:block;font-size:18px;font-weight:800;margin-top:5px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sd-cifre .sd-res{background:var(--accent-soft)}
-.sd-cifre .sd-res .k,.sd-cifre .sd-res .v{color:var(--accent)}
+.sd-cifre .sd-res .k,.sd-cifre .sd-res .v{color:var(--accent-ink)}
 .sd-cifre .sd-saldo{background:var(--ok-soft)}
 .sd-cifre .sd-saldo .k,.sd-cifre .sd-saldo .v{color:var(--ok)}
 .sd-bar{height:8px;border-radius:99px;background:var(--input);overflow:hidden;margin-top:13px}
 .sd-bar i{display:block;height:100%;border-radius:99px;background:var(--ok)}
 .sd-perc{font-size:12.5px;color:var(--muted);margin-top:7px}
+.sd-nota{font-size:12.5px;color:var(--muted);margin-top:8px}
+/* pagina Tasse */
+.tx-sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:16px;margin-top:16px;min-width:0}
+.tx-h{display:flex;align-items:center;gap:10px}
+.tx-h h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.tx-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+.tx-desc{font-size:13.5px;color:var(--muted);margin:8px 0 12px;line-height:1.45}
+.tx-sub{font-size:13px;font-weight:700;margin:16px 0 8px}
+.tx-vuoto{background:var(--input);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--muted)}
+.tx-azioni{margin-top:12px;display:flex;justify-content:flex-end}
+.tx-nulla{color:var(--muted)}
+.tx-tab{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tx-tab th,.tx-tab td{padding:9px 4px;text-align:right;vertical-align:top;overflow-wrap:anywhere;white-space:normal;border-bottom:none}
+.tx-tab th:first-child,.tx-tab td:first-child{text-align:left;width:34%}
+.tx-tab thead th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line)}
+.tx-tab span{display:block;font-size:12px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
+.tx-tab tbody th,.tx-tab tfoot th{font-weight:600;text-align:left;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
+.tx-tab tbody tr+tr th,.tx-tab tbody tr+tr td{border-top:1px solid var(--line)}
+.tx-tab tfoot th,.tx-tab tfoot td{font-weight:800;border-top:2px solid var(--line);font-size:14px}
+.tx-tab .tx-sotto th,.tx-tab .tx-sotto td{font-weight:500;border-top:none;font-size:13px}
+.tx-tab .tx-resta th,.tx-tab .tx-resta td{border-top:1px solid var(--line);color:var(--accent-ink)}
+.tx-prev{background:var(--input);border-radius:14px;padding:12px 14px;font-size:13.5px;margin-top:12px;line-height:1.45}
+.tx-det{margin-top:12px;font-size:13px;color:var(--muted)}
+.tx-det summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink)}
+.tx-det ul{margin:0 0 4px;padding-left:18px;line-height:1.5}
+.tx-cal{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tx-cal li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:6px 12px;align-items:center;background:var(--input);border-radius:14px;padding:11px 12px}
+.tx-cal li.ritardo{background:var(--warn-soft)}
+.tx-cal-d b{display:block;font-size:14px}
+.tx-cal-d span{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.tx-cal li.ritardo .tx-cal-d span{color:var(--warn);font-weight:800}
+.tx-cal-t{font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.tx-cal-e{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:480px){ .tx-cal li{grid-template-columns:minmax(0,1fr) auto} .tx-cal-t{grid-column:1/-1;order:3} }
+.tx-passi{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:14px;font-size:12.5px;color:var(--muted)}
+.tx-passi span{background:var(--input);border-radius:10px;padding:6px 9px}
+.tx-passi b{color:var(--ink)}
+.tx-scad-r{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--input);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.tx-scad-r .quando{font-size:12.5px;color:var(--muted);flex:1 1 auto;min-width:0}
+.tx-scad-r .tot{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 @media (max-width:420px){ .sd-cifre{grid-template-columns:minmax(0,1fr)} }
 .taxpill b{display:block;font-size:16px;color:var(--ink);font-weight:700;letter-spacing:-.02em;margin-top:1px}
 .avviso{background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:12px 15px;font-size:13.5px;margin-top:12px;font-weight:500}
@@ -255,7 +309,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 .badge.v{background:var(--ok-soft);color:var(--ok)}
 .badge.r{background:var(--danger-soft);color:var(--danger)}
 .badge.a{background:var(--warn-soft);color:var(--warn)}
-.chip{display:inline-block;background:var(--grigio-soft);color:var(--muted);border-radius:7px;padding:2px 8px;font-size:11px;font-weight:500;margin:3px 4px 0 0}
+.chip{display:inline-block;background:var(--grigio-soft);color:var(--muted);border-radius:7px;padding:2px 8px;font-size:12px;font-weight:500;margin:3px 4px 0 0}
 
 /* ============ KANBAN ============
    Le colonne non scorrono più in orizzontale: sotto i 900px diventano
@@ -282,7 +336,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 .ka .kb-title::before{background:var(--warn)}
 .kb-col.over{outline:2px dashed var(--accent);outline-offset:-2px;background:var(--accent-soft)}
 .kb-head{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 10px;padding:0 2px}
-.kb-count{font-size:11.5px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.kb-count{font-size:12px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
 .kb-cards{display:flex;flex-direction:column;gap:8px;min-height:44px}
 .kb-empty{color:var(--muted);opacity:.7;text-align:center;font-size:12.5px;padding:12px 0;font-weight:500}
 /* schede di stato (sotto i 900px) */
@@ -290,12 +344,12 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 .kb-tabs::-webkit-scrollbar{display:none}
 .kb-tabs button{
   display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
-  font-size:13px;font-weight:650;min-height:38px;padding:0 13px;
+  font-size:13px;font-weight:650;min-height:44px;padding:0 13px;
   border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--muted);
   transition:background .2s,color .2s,border-color .2s;
 }
 .kb-tabs button .n{
-  font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:99px;
+  font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;
   font-variant-numeric:tabular-nums;background:var(--card);color:inherit;
 }
 /* pallino di stato: stesso segnale della barretta delle colonne (kb-title::before),
@@ -323,10 +377,11 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 @media(max-width:899px){ .kb{grid-template-columns:minmax(0,1fr)} .kb-col.nascosta{display:none} .kb-col{background:none;padding:0} .kb-col .kb-head{display:none} }
 .kcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 13px;cursor:grab;box-shadow:none}
 .kcard.dragging{opacity:.45;transform:rotate(1.5deg)}
+.kcard:focus-visible,.avviso-item:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 .kcard-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.kcard .num{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.kcard .num{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em}
 .kcard-val{font-weight:800;font-size:15px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.kcard-val.vuoto{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.kcard-val.vuoto{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .kcard-title{font-weight:600;font-size:14.5px;margin-top:7px;line-height:1.3;letter-spacing:-.01em}
 .kcard-sub{font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:500}
 .kcard-date{font-size:12px;color:var(--muted);margin-top:5px;font-weight:500}
@@ -335,7 +390,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 .spacer{flex:1}
 .mover{display:flex;gap:5px}
 .mv{
-  width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  width:44px;height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);
   color:var(--ink);font-size:16px;font-weight:700;line-height:1;
   display:flex;align-items:center;justify-content:center;padding-bottom:2px;
   transition:background .2s;
@@ -343,20 +398,20 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
 .mv:not(:disabled):hover{background:var(--btn)}
 .mv:disabled{opacity:.3;cursor:default}
 .mv:not(:disabled):active{transform:scale(.9)}
-.icon{background:none;border:none;color:var(--muted);font-size:14px;padding:4px 6px;border-radius:8px}
+.icon{background:none;border:none;color:var(--muted);font-size:14px;padding:4px 6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px}
 .icon:active{background:var(--grigio-soft)}
 .icon.clip{position:relative}
 .clip-n{
-  position:absolute;top:-2px;right:-3px;background:var(--accent);color:#fff;
-  border-radius:99px;font-size:9.5px;font-weight:700;min-width:15px;height:15px;
+  position:absolute;top:-2px;right:-3px;background:var(--accent);color:var(--on-accent);
+  border-radius:99px;font-size:12px;font-weight:700;min-width:18px;height:18px;
   display:flex;align-items:center;justify-content:center;padding:0 3px;
 }
 .linkino{font-size:12px;color:var(--ok);font-weight:600}
 
 /* ============ TABELLE ============ */
-.twrap{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);overflow-x:auto;box-shadow:none;-webkit-overflow-scrolling:touch}
+.twrap{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);overflow-x:auto;box-shadow:none;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:780px}
-th{padding:12px 14px;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:.5px solid var(--line);white-space:nowrap;font-weight:600}
+th{padding:12px 14px;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:.5px solid var(--line);white-space:nowrap;font-weight:600}
 td{padding:11px 14px;border-bottom:.5px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:none}
 tr.scaduta td{background:var(--danger-soft)}
@@ -403,13 +458,13 @@ td.euro{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 }
 .ccard-rt{text-align:right;white-space:nowrap;display:flex;flex-direction:column;gap:1px;align-items:flex-end}
 .ccard-rt .eu{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
-.ccard-rt .sm{font-size:11.5px;color:var(--muted)}
+.ccard-rt .sm{font-size:12px;color:var(--muted)}
 .ccard .meta{display:block;font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ccard-inc{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ccard .conta{display:flex;gap:3px 10px;font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .foto-preview{width:64px;height:64px;border-radius:50%;object-fit:cover;display:none;margin-top:8px}
-input[type=color].colore-cliente{width:100%;height:41px;border:none;border-radius:13px;background:var(--input);padding:6px;cursor:pointer}
+input[type=color].colore-cliente{width:100%;height:44px;border:none;border-radius:13px;background:var(--input);padding:6px;cursor:pointer}
 
 /* ---------- consigli & promemoria ---------- */
 .avvisi-list{display:flex;flex-direction:column;gap:8px}
@@ -429,7 +484,7 @@ input[type=color].colore-cliente{width:100%;height:41px;border:none;border-radiu
 .stato-riga .etich{font-size:12px;font-weight:600;color:var(--muted);min-width:72px;text-transform:uppercase;letter-spacing:.04em}
 .badge .cnt{font-weight:800;margin-right:3px}
 .ultimo-box{display:flex;align-items:center;gap:14px;margin-top:4px}
-.ultimo-box .tempo{font-size:24px;font-weight:800;letter-spacing:-.03em;color:var(--accent);white-space:nowrap}
+.ultimo-box .tempo{font-size:24px;font-weight:800;letter-spacing:-.03em;color:var(--accent-ink);white-space:nowrap}
 .ultimo-box .cosa{font-size:13.5px;color:var(--muted);font-weight:500;line-height:1.4}
 .ultimo-box .cosa b{color:var(--ink)}
 .dot{width:9px;height:9px;border-radius:99px;flex:0 0 9px}
@@ -440,17 +495,17 @@ input[type=color].colore-cliente{width:100%;height:41px;border:none;border-radiu
 .dettaglio-info::before{height:5px}
 .dett-head{display:flex;align-items:flex-start;gap:14px}
 .dettaglio-info .avatar{
-  width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  width:58px;height:58px;flex:0 0 58px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);
   display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;
 }
 .dett-tit{flex:1;min-width:0;align-self:center}
-.dettaglio-info h2{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.2;overflow-wrap:anywhere}
+.dettaglio-info h1,.dettaglio-info h2{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.2;overflow-wrap:anywhere}
 .dett-sotto{font-size:14px;color:var(--muted);font-weight:500;margin-top:3px}
 /* colonna etichette a larghezza fissa: contatti e dati fiscali restano allineati fra loro */
 .dett-dati{display:grid;grid-template-columns:5.9em minmax(0,1fr);gap:7px 12px;margin-top:16px;font-size:14px}
 .dett-dati dt{color:var(--muted);font-weight:500}
 .dett-dati dd{font-weight:600;overflow-wrap:anywhere;min-width:0}
-.dett-dati a{color:var(--accent);text-decoration:none}
+.dett-dati a{color:var(--accent-ink);text-decoration:none;display:inline-block;padding:13px 0;margin:-13px 0}
 @media (hover:hover){ .dett-dati a:hover{text-decoration:underline} }
 .dett-sez{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:18px;padding-top:14px;border-top:.5px solid var(--line)}
 .dett-sez + .dett-dati{margin-top:9px}
@@ -467,9 +522,9 @@ input[type=color].colore-cliente{width:100%;height:41px;border:none;border-radiu
 }
 .mini-item .tt{font-weight:600;flex:1;min-width:130px;font-size:14px;overflow-wrap:anywhere}
 .mini-item .euro{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
-.mini-item .num{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:7px;padding:2px 8px}
+.mini-item .num{font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:7px;padding:2px 8px}
 .mini-item.ritardo{background:var(--warn-soft)}
-.chip.mensile{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.chip.mensile{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
 
 /* ============ MODAL / SHEET ============ */
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:100;overflow-y:auto}
@@ -498,15 +553,17 @@ input[type=color].colore-cliente{width:100%;height:41px;border:none;border-radiu
 .chk{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500 !important;color:var(--ink) !important;padding:4px 0;cursor:pointer}
 .chk input{width:17px;height:17px;accent-color:var(--accent)}
 .frm-foot{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px;margin-top:8px}
-.hint-acc{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:13px;padding:10px 13px}
-.nota-campo{font-size:11px;color:var(--muted);font-weight:400;margin-top:3px}
+.hint-acc{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--accent-ink);background:var(--accent-soft);border-radius:13px;padding:10px 13px}
+.nota-campo{font-size:12px;color:var(--muted);font-weight:400;margin-top:3px}
+.err-campo{display:block;font-size:12.5px;font-weight:600;color:var(--danger);margin-top:4px}
+.frm [aria-invalid=true]{box-shadow:0 0 0 2px var(--danger)}
 
 /* ============ TOAST / BANNER ============ */
 #toast{
-  position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-  background:var(--ink);color:var(--bg);border-radius:99px;padding:11px 20px;
+  position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;
+  background:var(--ink);color:var(--bg);border-radius:20px;padding:11px 20px;
   font-size:14px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
-  box-shadow:var(--shadow);white-space:nowrap;
+  box-shadow:var(--shadow);white-space:normal;text-align:center;max-width:calc(100vw - 32px);border-radius:20px;
 }
 #toast.show{opacity:1}
 .banner-mem{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:13px;padding:7px 12px;font-weight:500}
@@ -524,15 +581,15 @@ input[type=color].colore-cliente{width:100%;height:41px;border:none;border-radiu
 /* ============ EDITOR VOCI (form) ============ */
 .sep-frm{font-weight:700;font-size:14px;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
 .voci{display:flex;flex-direction:column;gap:8px}
-.voce{display:grid;grid-template-columns:1fr 118px 34px;gap:8px;align-items:center}
-.voci[data-dettaglio="1"] .voce{grid-template-columns:1fr 150px 118px 34px}
+.voce{display:grid;grid-template-columns:1fr 118px 44px;gap:8px;align-items:center}
+.voci[data-dettaglio="1"] .voce{grid-template-columns:1fr 150px 118px 44px}
 .voce input{width:100%}
 .voci-foot{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
 .voci-tot{color:var(--muted);font-size:13px;font-weight:600}
 .icon.danger{color:var(--danger)}
 .lista-errori{margin:0;padding-left:20px;color:var(--ink);font-size:14px;line-height:1.7}
 .lista-errori li{margin-bottom:4px}
-.linkino-btn{background:none;border:none;color:var(--accent);font-size:12px;font-weight:600;text-decoration:underline;padding:0 0 0 8px}
+.linkino-btn{background:none;border:none;color:var(--accent-ink);font-size:12px;font-weight:600;text-decoration:underline;padding:0 0 0 8px;min-height:32px}
 
 /* ============ ANTEPRIMA DOCUMENTO ============ */
 #docOverlay{display:none;position:fixed;inset:0;z-index:120;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -646,17 +703,17 @@ body.doc-aperto{overflow:hidden}
 @media (hover:hover){ .cant-card:hover{box-shadow:var(--shadow)} }
 .cant-card .tt{font-size:15.5px;font-weight:700;letter-spacing:-.02em;line-height:1.3;overflow-wrap:anywhere}
 .cant-card .cl{font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cant-card .vv{font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--accent);margin-top:8px;font-variant-numeric:tabular-nums}
+.cant-card .vv{font-size:22px;font-weight:800;letter-spacing:-.03em;color:var(--accent-ink);margin-top:8px;font-variant-numeric:tabular-nums}
 .cant-card .dd{font-size:12px;color:var(--muted);font-weight:500;margin-top:auto;padding-top:10px}
 .cant-card.chiuso .vv{color:var(--muted)}
 
 /* scheda del singolo cantiere */
 .cant-hero{background:var(--card);border-radius:var(--r-xl);padding:20px 22px;box-shadow:var(--shadow-sm)}
 .cant-hero-top{display:flex;align-items:flex-start;gap:12px}
-.cant-hero h2{flex:1;min-width:0;font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.2;overflow-wrap:anywhere}
+.cant-hero h1,.cant-hero h2{flex:1;min-width:0;font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.2;overflow-wrap:anywhere}
 .cant-sotto{font-size:13.5px;color:var(--muted);font-weight:500;margin-top:3px}
 .cant-lbl{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:16px}
-.cant-tot{font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--accent);margin-top:2px;font-variant-numeric:tabular-nums}
+.cant-tot{font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--accent-ink);margin-top:2px;font-variant-numeric:tabular-nums}
 .cant-hero.chiuso .cant-tot{color:var(--muted)}
 .cant-riep{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted);font-weight:500;margin-top:5px}
 .cant-riep b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
@@ -669,12 +726,12 @@ body.doc-aperto{overflow:hidden}
 .lst-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .lst-chip{
   border:none;background:var(--card);box-shadow:var(--shadow-sm);border-radius:99px;
-  padding:8px 14px;font-size:13px;font-weight:600;color:var(--ink);
+  padding:8px 14px;font-size:13px;font-weight:600;color:var(--ink);min-height:40px;
   display:inline-flex;align-items:center;gap:8px;max-width:100%;transition:transform .1s;
 }
 .lst-chip:active{transform:scale(.95)}
 .lst-chip .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(190px,45vw)}
-.lst-chip .p{color:var(--accent);font-weight:700;white-space:nowrap}
+.lst-chip .p{color:var(--accent-ink);font-weight:700;white-space:nowrap}
 .lst-chip.vuoto{background:var(--input);box-shadow:none;color:var(--muted);font-weight:500}
 
 /* righe del cantiere */
@@ -683,8 +740,8 @@ body.doc-aperto{overflow:hidden}
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow-sm);
 }
-.cv-riga.spenta{opacity:.55}
-.cv-riga.spenta .cv-imp{text-decoration:line-through}
+.cv-riga.spenta .cv-desc{color:var(--muted)}
+.cv-riga.spenta .cv-imp{text-decoration:line-through;color:var(--muted)}
 .cv-main{flex:1 1 190px;min-width:0;border:none;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .cv-main:focus-visible{outline:2.5px solid var(--accent);outline-offset:3px;border-radius:8px}
 .cv-main:disabled{cursor:default}
@@ -693,8 +750,9 @@ body.doc-aperto{overflow:hidden}
 .cv-imp{font-weight:800;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:84px;text-align:right}
 .cv-az{display:flex;align-items:center;gap:4px}
 .step{display:inline-flex;align-items:center;background:var(--btn);border-radius:99px;padding:2px}
+.step svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .step button{
-  width:28px;height:28px;border-radius:50%;border:none;background:none;color:var(--ink);
+  width:32px;height:32px;border-radius:50%;border:none;background:none;color:var(--ink);
   font-size:16px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0 0 2px;
 }
 .step button:active{transform:scale(.9)}
@@ -704,7 +762,7 @@ body.doc-aperto{overflow:hidden}
 }
 .step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .step input:focus{outline:none;box-shadow:0 0 0 2px var(--accent);border-radius:8px}
-.tgl{border:none;border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.tgl{border:none;border-radius:99px;padding:5px 11px;min-height:32px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap}
 .tgl.on{background:var(--ok-soft);color:var(--ok)}
 .tgl.off{background:var(--grigio-soft);color:var(--muted)}
 .tgl:active{transform:scale(.95)}
@@ -748,14 +806,14 @@ body.doc-aperto{overflow:hidden}
 .chart-bar-1.dim,.chart-bar-2.dim{opacity:.3}
 .chart-grid{stroke:var(--line);stroke-width:1}
 .chart-axisline{stroke:var(--line);stroke-width:1}
-.chart-axis{fill:var(--muted);font-size:11px;transition:opacity .15s}
+.chart-axis{fill:var(--muted);font-size:12px;transition:opacity .15s}
 .chart-axis.dim{opacity:.7}
 .chart-axis.sel{fill:var(--ink);font-weight:700}
 .chart-mese{cursor:pointer}
 @media (hover:hover){ .chart-mese:hover .chart-bar-1:not(.dim){opacity:.82} .chart-mese:hover .chart-bar-2:not(.dim){opacity:.82} }
 .chart-hl{fill:var(--chart-hl)}
 .chart-tip-bg{fill:var(--tooltip-bg);stroke:var(--line);stroke-width:1}
-.chart-tip-txt{fill:var(--tooltip-ink);font-size:11px;font-weight:700}
+.chart-tip-txt{fill:var(--tooltip-ink);font-size:12px;font-weight:700}
 .chart-tip-sw1{fill:var(--chart-1)}
 .chart-tip-sw2{fill:var(--chart-2)}
 .chart-nav{display:flex;align-items:center;gap:8px;font-size:14px}
@@ -764,12 +822,12 @@ body.doc-aperto{overflow:hidden}
 
 /* ---------- board compatte + filtro periodo (Preventivi/Progetti/Fatture) ---------- */
 .kb-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px}
-.kb-toolbar select{padding:8px 11px;border-radius:11px;border:1px solid var(--line);background:var(--input);color:var(--ink);font-size:14px;font-weight:600}
+.kb-toolbar select{padding:8px 11px;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--input);color:var(--ink);font-size:14px;font-weight:600}
 /* modalità compatta: massima densità (niente chip, date, icone) */
 .kbwrap.compact .kb-cards{gap:6px}
 .kbwrap.compact .kcard{padding:8px 11px;border-radius:12px}
 .kbwrap.compact .kcard-title{font-size:13px;margin-top:2px;line-height:1.25}
-.kbwrap.compact .kcard-sub{font-size:11.5px;margin-top:1px}
+.kbwrap.compact .kcard-sub{font-size:12px;margin-top:1px}
 .kbwrap.compact .kcard-val{font-size:13.5px}
 .kbwrap.compact .kcard .chip{display:none}
 .kbwrap.compact .kcard-date{display:none}
@@ -781,46 +839,69 @@ body.doc-aperto{overflow:hidden}
 .kbwrap.compact .kcard-actions{margin-top:7px;gap:5px}
 .kbwrap.compact .kcard-actions > *{display:none}
 .kbwrap.compact .kcard-actions > .mover{display:flex}
-.kbwrap.compact .mv{width:24px;height:24px;font-size:14px}
-/* schede concluse: attenuate in ogni modalità, piene al passaggio del mouse */
+/* il PDF/XML resta raggiungibile anche in compatta (prima serviva passare da "Esteso") */
+.kbwrap.compact .kcard-actions > .icon[aria-label^="Documento"]{display:inline-flex}
+.kbwrap.compact .mv{width:32px;height:32px;font-size:14px}
+/* schede concluse: attenuate con la saturazione, NON con opacity (il testo
+   --muted su colonna verde scendeva a 2,46:1). Il contrasto resta pieno. */
 .kbwrap .kb-col[data-stato="Accettato"] .kcard,
 .kbwrap .kb-col[data-stato="Fatto"] .kcard,
-.kbwrap .kb-col[data-stato="Pagata"] .kcard{opacity:.6}
+.kbwrap .kb-col[data-stato="Pagata"] .kcard{filter:saturate(.55);border-style:dashed}
 .kbwrap .kb-col[data-stato="Accettato"] .kcard:hover,
 .kbwrap .kb-col[data-stato="Fatto"] .kcard:hover,
-.kbwrap .kb-col[data-stato="Pagata"] .kcard:hover{opacity:1}
+.kbwrap .kb-col[data-stato="Pagata"] .kcard:hover{filter:none;border-style:solid}
 
 /* ============ RESPONSIVE ============ */
 @media (max-width:768px){
   .seg{display:none}
   #tabbar{display:block}
   main{padding:16px 12px calc(100px + env(safe-area-inset-bottom))}
-  .sec-head h2{font-size:20px}
+  .sec-head h1,.sec-head h2{font-size:20px}
   .stat .big{font-size:24px}
   .kb-col{min-width:63vw;flex:0 0 63vw}
   .cgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
   .ccard{min-height:158px;padding:14px}
   .dettaglio-info{padding:18px}
-  .dettaglio-info h2{font-size:20px}
+  .dettaglio-info h1,.dettaglio-info h2{font-size:20px}
   .dettaglio-info .avatar{width:50px;height:50px;flex-basis:50px;font-size:19px}
   #modal.open{padding:0;align-items:flex-end}
-  .modal-box{margin:0;max-width:none;border-radius:var(--r-xl) var(--r-xl) 0 0;max-height:93vh;overflow-y:auto;padding:16px 18px calc(22px + env(safe-area-inset-bottom));animation:sheet .3s cubic-bezier(.32,.72,.28,1)}
+  .modal-box{margin:0;max-width:none;border-radius:var(--r-xl) var(--r-xl) 0 0;max-height:93vh;max-height:93dvh;overflow-y:auto;padding:16px 18px calc(22px + env(safe-area-inset-bottom));animation:sheet .3s cubic-bezier(.32,.72,.28,1)}
   .handle{display:block}
   @keyframes sheet{from{transform:translateY(60%)}to{transform:none}}
   .frm{grid-template-columns:1fr}
+  /* 16px: sotto, Safari iOS ingrandisce la pagina al tocco di ogni campo */
+  input,select,textarea,.cv-sconto input,.cv-sconto select,.step input,.kb-toolbar select{font-size:16px}
+  .frm input[type=text],.frm input[type=email],.frm input[type=tel],.frm input[type=url],.frm input[type=number],.frm input[type=date],.frm select{min-height:44px}
+  .modal-box .frm-foot{position:sticky;bottom:0;background:var(--card);
+    padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:8px;border-top:1px solid var(--line);z-index:1}
   table{font-size:13px}
-  .voce{grid-template-columns:1fr 96px 32px}
-  .voci[data-dettaglio="1"] .voce{grid-template-columns:1fr 96px 32px}
+  .voce{grid-template-columns:1fr 96px 44px}
+  .voci[data-dettaglio="1"] .voce{grid-template-columns:1fr 96px 44px}
   .voci[data-dettaglio="1"] .v-det{grid-column:1/-1}
   /* cantiere: descrizione su una riga sua, comandi sotto (il pollice arriva a tutto) */
   .cant-hero{padding:18px}
-  .cant-hero h2{font-size:20px}
+  .cant-hero h1,.cant-hero h2{font-size:20px}
   .cant-tot{font-size:29px}
   .cv-riga{padding:11px 12px;gap:8px}
   .cv-main{flex-basis:100%}
   .cv-imp{margin-left:auto}
   .doc-scroll{padding:12px 8px 60px}
+  .iconbtn,.info-i,.step button,.icon,.tgl,.cv-main,.cerca,.chk,.lst-chip,.btn.mini,.linkino-btn{min-height:44px}
+  .iconbtn,.icon,.info-i,.step button{min-width:44px}
+  .info-i{height:44px;border-radius:50%;background-clip:content-box;padding:11px;flex-basis:44px}
+  .kbwrap.compact .mv{width:44px;height:44px}
+  .step{padding:0}.step input{min-height:44px}
+  .tgl{padding:5px 14px}
+  .cv-sconto input[type=number],.cv-sconto select{min-height:44px}
 }
+@media (pointer:coarse){
+  .iconbtn,.mv,.icon,.info-i,.step button{min-width:44px;min-height:44px}
+  .tgl,.btn.mini,.lst-chip,.cv-main,.chk,.cerca,.linkino-btn{min-height:44px}
+}
+/* indizio di scorrimento: la tabella dello Scadenzario scorre dentro il suo riquadro */
+.twrap.scroll-x{background:linear-gradient(to right,var(--card) 30%,transparent) left center/32px 100% no-repeat local,linear-gradient(to left,var(--card) 30%,transparent) right center/32px 100% no-repeat local,linear-gradient(to left,var(--line),transparent) right center/10px 100% no-repeat scroll,var(--card)}
+.scroll-hint{display:none;font-size:12px;color:var(--muted);margin:0 0 6px}
+@media (max-width:768px){ .scroll-hint{display:block} .twrap table{min-width:640px} }
 /* ============ SCHERMATA DI ACCESSO (blocca tutto finché non si entra) ============ */
 #gate{display:none;position:fixed;inset:0;z-index:300;background:var(--bg);overflow-y:auto;
   align-items:center;justify-content:center;padding:24px 16px}
@@ -847,23 +928,23 @@ body.bloccato header,body.bloccato main,body.bloccato #tabbar,body.bloccato #mod
 <header>
   <div class="topbar">
     <div class="brand"><svg class="brand-mark" viewBox="0 0 193 184" aria-hidden="true" focusable="false"><defs><linearGradient id="nbGrad" x1="6" y1="0" x2="187" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D67A52"/><stop offset="1" stop-color="#D77E6E"/></linearGradient></defs><path fill="url(#nbGrad)" d="M36.75,6.12 C33.69,6.44 30.42,6.90 27.25,8.25 C24.08,9.60 20.42,11.98 17.75,14.25 C15.08,16.52 13.06,18.96 11.25,21.88 C9.44,24.79 7.75,29.00 6.88,31.75 C6.00,34.50 6.15,19.12 6.00,38.38 C5.85,57.62 5.62,127.42 6.00,147.25 C6.38,167.08 7.31,154.65 8.25,157.38 C9.19,160.10 10.19,161.58 11.62,163.62 C13.06,165.67 14.29,167.54 16.88,169.62 C19.46,171.71 24.33,174.75 27.12,176.12 C29.92,177.50 31.23,177.52 33.62,177.88 C36.02,178.23 38.75,178.44 41.50,178.25 C44.25,178.06 47.17,177.79 50.12,176.75 C53.08,175.71 56.56,173.94 59.25,172.00 C61.94,170.06 64.15,168.04 66.25,165.12 C68.35,162.21 70.71,157.56 71.88,154.50 C73.04,151.44 73.02,157.46 73.25,146.75 C73.48,136.04 73.08,100.56 73.25,90.25 C73.42,79.94 73.67,86.62 74.25,84.88 C74.83,83.12 75.31,81.69 76.75,79.75 C78.19,77.81 80.56,74.94 82.88,73.25 C85.19,71.56 87.85,70.31 90.62,69.62 C93.40,68.94 96.81,68.81 99.50,69.12 C102.19,69.44 105.23,71.15 106.75,71.50 C108.27,71.85 108.25,71.48 108.62,71.25 C109.00,71.02 116.73,79.56 109.00,70.12 C101.27,60.69 71.73,24.94 62.25,14.62 C52.77,4.31 54.90,9.62 52.12,8.25 C49.35,6.88 48.19,6.73 45.62,6.38 C43.06,6.02 39.81,5.81 36.75,6.12Z"/><path fill="url(#nbGrad)" d="M151.50,6.00 C148.85,6.15 146.44,6.33 143.62,7.25 C140.81,8.17 137.44,9.56 134.62,11.50 C131.81,13.44 128.90,16.15 126.75,18.88 C124.60,21.60 122.96,24.56 121.75,27.88 C120.54,31.19 119.88,27.83 119.50,38.75 C119.12,49.67 119.94,82.60 119.50,93.38 C119.06,104.15 118.00,100.81 116.88,103.38 C115.75,105.94 114.85,106.98 112.75,108.75 C110.65,110.52 107.35,112.92 104.25,114.00 C101.15,115.08 97.35,115.44 94.12,115.25 C90.90,115.06 86.56,112.98 84.88,112.88 C83.19,112.77 76.46,105.21 84.00,114.62 C91.54,124.04 120.69,159.12 130.12,169.38 C139.56,179.62 136.58,174.62 140.62,176.12 C144.67,177.62 150.25,178.35 154.38,178.38 C158.50,178.40 162.23,177.35 165.38,176.25 C168.52,175.15 170.62,173.88 173.25,171.75 C175.88,169.62 179.00,166.69 181.12,163.50 C183.25,160.31 185.02,155.44 186.00,152.62 C186.98,149.81 186.83,165.73 187.00,146.62 C187.17,127.52 187.46,58.10 187.00,38.00 C186.54,17.90 185.27,28.98 184.25,26.00 C183.23,23.02 182.33,22.10 180.88,20.12 C179.42,18.15 177.98,16.10 175.50,14.12 C173.02,12.15 168.67,9.54 166.00,8.25 C163.33,6.96 161.92,6.75 159.50,6.38 C157.08,6.00 154.15,5.85 151.50,6.00Z"/></svg>Niccolò Busato</div>
-    <div class="seg" id="segnav"></div>
+    <nav class="seg" id="segnav" aria-label="Sezioni"></nav>
     <div class="top-actions">
       <button class="iconbtn" id="btnCloud" title="Account" aria-label="Account e sincronizzazione cloud"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/></svg></button>
       <button class="iconbtn" id="btnBackup" title="Backup: importa o esporta" aria-label="Backup: importa o esporta"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="5"/><path d="M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/><line x1="10" y1="13" x2="14" y2="13"/></svg></button>
     </div>
   </div>
-  <div class="banner-mem" id="bannerMem" style="display:none">⚠ localStorage non disponibile: i dati vivono solo in questa sessione. Usa Esporta per non perderli.</div>
+  <div class="banner-mem" id="bannerMem" role="alert" style="display:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18v.5"/></svg>localStorage non disponibile: i dati vivono solo in questa sessione. Usa Esporta per non perderli.</div>
 </header>
 
 <main id="app"></main>
 
-<div id="tabbar"><div class="row" id="tabrow"></div></div>
+<nav id="tabbar" aria-label="Sezioni (barra in basso)"><div class="row" id="tabrow"></div></nav>
 <div id="modal"></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC" crossorigin="anonymous"></script>
+<script src="vendor/supabase-js-2.112.3.js" integrity="sha384-l8ah+VgaWtk1mvOe9VC+OirC6qHFF4yH7l7mKRidV9MSti3E9F463bMp6ZVN4kuC"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -900,6 +981,13 @@ const ALIQUOTA_ACC = 0.2322;      // default: ~23% di ogni incasso da accantonar
 const IMPOSTA_SOSTITUTIVA = 0.05; // default: 5% nei primi 5 anni di attività, poi 15% (modificabile da Impostazioni tasse)
 const SOGLIA_BOLLO = 77.47;
 const IMPORTO_BOLLO = 2;
+/* Stima delle imposte per scadenza (salvadanaio). Tutte stime da confermare col commercialista. */
+const COEFF_REDDITIVITA = 0.78;       // quota dell'incassato che diventa imponibile (forfettario)
+const ALIQUOTA_INPS = 0.26;           // default INPS Gestione Separata (modificabile da Impostazioni tasse)
+const ACCONTO_IMPOSTA_MIN = 51.65;    // sotto questo importo l'acconto d'imposta non è dovuto
+const ACCONTO_IMPOSTA_RATA_UNICA = 257.52; // sotto questo importo l'acconto si paga tutto a novembre (le fonti danno anche 206: da verificare)
+const ACCONTO_INPS_QUOTA = 0.40;      // ciascuno dei due acconti INPS (giugno e novembre) = 40% del saldo
+const SOGLIA_BOLLO_DIFFERIMENTO = 5000; // bollo trimestrale sotto questa cifra: si può pagare alla scadenza successiva
 /* Soglie del regime forfettario, valutate sull'incassato dell'anno solare
    (tassazione per cassa, come il salvadanaio tasse): oltre 85.000 € si esce
    dal regime dall'anno successivo; oltre 100.000 € si esce subito, con
@@ -911,7 +999,7 @@ const SOGLIA_FORFETTARIO_USCITA_IMMEDIATA = 100000;
    i versamenti, il numero non scende MAI: pagato l'F24 a giugno, la dashboard
    continuava a chiedere soldi già dati allo Stato. I versamenti sono legati
    all'ANNO D'IMPOSTA (l'anno degli incassi), non all'anno in cui si paga. */
-const TIPI_VERSAMENTO = ['Imposta sostitutiva','INPS Gestione Separata','Acconto','Altro'];
+const TIPI_VERSAMENTO = ['Imposta sostitutiva','INPS Gestione Separata','Acconto','Bollo','Altro'];
 
 /* ---------- profilo fornitore ----------
    I dati di chi emette i documenti NON stanno nel codice: il sito è pubblico
@@ -977,14 +1065,16 @@ const VIEWS = [
   {id:'clienti',   label:'Clienti'},
   {id:'preventivi',label:'Preventivi'},
   {id:'progetti',  label:'Progetti'},
-  {id:'fatture',   label:'Fatture'}
+  {id:'fatture',   label:'Fatture'},
+  {id:'tasse',     label:'Tasse'}
 ];
 const ICONS = {
   dashboard:'<svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2.4"/><rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2.4"/><rect x="13.2" y="13.2" width="7.6" height="7.6" rx="2.4"/></svg>',
   clienti:'<svg viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="3.9"/><path d="M4.5 20.5c.8-3.8 3.9-5.9 7.5-5.9s6.7 2.1 7.5 5.9"/></svg>',
   preventivi:'<svg viewBox="0 0 24 24"><path d="M6 2.8h7.5L18.5 7.8v13.4H6z"/><path d="M13.5 2.8v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>',
   progetti:'<svg viewBox="0 0 24 24"><path d="M3 7c0-1.1.9-2 2-2h4.2l2 2.4H19c1.1 0 2 .9 2 2V17c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2z"/></svg>',
-  fatture:'<svg viewBox="0 0 24 24"><path d="M6.2 2.8h11.6v18.4l-1.9-1.5-1.9 1.5-2-1.5-2 1.5-1.9-1.5-1.9 1.5z"/><path d="M9.3 8h5.4M9.3 11.8h5.4"/></svg>'
+  fatture:'<svg viewBox="0 0 24 24"><path d="M6.2 2.8h11.6v18.4l-1.9-1.5-1.9 1.5-2-1.5-2 1.5-1.9-1.5-1.9 1.5z"/><path d="M9.3 8h5.4M9.3 11.8h5.4"/></svg>',
+  tasse:'<svg viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7.2" cy="7.2" r="2.6"/><circle cx="16.8" cy="16.8" r="2.6"/></svg>'
 };
 
 /* ---------- icone personalizzate (SVG, ereditano il colore del contesto) ----------
@@ -997,8 +1087,21 @@ const ICO = {
   trash: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><path d="M6 7v13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>',
   pen: '<svg class="ico" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="M15 5l4 4"/></svg>',
   clip: '<svg class="ico" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a5 5 0 0 1-7.07-7.07l9.19-9.19a3 3 0 1 1 4.24 4.24l-9.2 9.19a1 1 0 0 1-1.41-1.41l8.48-8.49"/></svg>',
-  doc: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 2.8h7.5L18.5 7.8v13.4H6z"/><path d="M13.5 2.8v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>'
+  doc: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 2.8h7.5L18.5 7.8v13.4H6z"/><path d="M13.5 2.8v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>',
+  warn: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.2"/></svg>',
+  refresh: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.7-6"/><path d="M20 4v5h-5"/></svg>',
+  chevL: '<svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  chevR: '<svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  arrowL: '<svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>',
+  check: '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  x: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  minus: '<svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  layout: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6.5" rx="1.8"/><rect x="3" y="13.5" width="18" height="6.5" rx="1.8"/></svg>',
+  up: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>',
+  down: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>'
 };
+/* le icone sono decorazioni: il significato lo porta il testo o l'aria-label del pulsante */
+Object.keys(ICO).forEach(k=>{ ICO[k] = ICO[k].replace('<svg ', '<svg aria-hidden="true" focusable="false" '); });
 
 /* ---------- helper ---------- */
 const $ = s => document.querySelector(s);
@@ -1007,9 +1110,11 @@ function uid(){ return 'x' + Date.now().toString(36) + Math.random().toString(36
 function idValido(x){ return typeof x === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(x); }
 // forza un campo "numerico" a un numero finito reale, altrimenti null (mai una stringa arbitraria).
 function numOK(x){
-  if(typeof x === 'number' && isFinite(x)) return x;
-  const n = parseFloat(x);
-  return isFinite(n) ? n : null;
+  if(typeof x === 'number') return isFinite(x) ? x : null;
+  if(typeof x !== 'string') return null;
+  let s = x.trim().replace(/\s/g,'');
+  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.');   // "1.234,56" e "1234,56" (formato italiano)
+  return /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s) ? parseFloat(s) : null;
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 /* Migliaia SEMPRE col punto (1.700,00): Intl in it-IT raggruppa solo da 5
@@ -1022,8 +1127,8 @@ function numIT(n, decimali){
   const [intera, dec] = s.split('.');
   return (neg ? '-' : '') + intera.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec ? ','+dec : '');
 }
-function eur(n){ return (n==null || n==='' || isNaN(n)) ? '—' : numIT(Number(n), 2)+' €'; }
-function arrot(x){ return Math.round(x*100)/100; }
+function eur(n){ return (n==null || n==='' || !isFinite(n) || Math.abs(n)>=1e15) ? '—' : numIT(Number(n), 2)+' €'; }
+function arrot(x){ x = Number(x)||0; return Math.sign(x) * Math.round(Math.round(Math.abs(x)*1e8)/1e6) / 100; }   // mezzi centesimi sempre per eccesso (1,005 → 1,01; 2,135 → 2,14)
 /* frazione (0.2322) -> "23,22" per le aliquote tasse, mostrate come percentuale */
 function fmtPerc(frazione){ return (arrot(frazione*10000)/100).toLocaleString('it-IT',{maximumFractionDigits:2}); }
 function oggi(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -1033,6 +1138,21 @@ function fraGiorni(n, da){
   const base = /^\d{4}-\d{2}-\d{2}$/.test(da||'') ? new Date(da+'T00:00:00') : new Date();
   base.setDate(base.getDate() + (parseInt(n,10)||0));
   return base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0')+'-'+String(base.getDate()).padStart(2,'0');
+}
+// data ISO che esiste davvero nel calendario ("2026-02-30" no): lo schema XML la rifiuterebbe
+function dataIsoValida(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!m) return false;
+  const d = new Date(+m[1], +m[2]-1, +m[3]);
+  return d.getFullYear()===+m[1] && d.getMonth()===+m[2]-1 && d.getDate()===+m[3];
+}
+// scadenza di legge: se cade di sabato, domenica o festivo slitta al primo giorno lavorativo
+// (la Pasquetta non può coincidere con nessuna delle nostre scadenze: 28/2, 31/5, 30/6, 30/9, 30/11)
+function giornoLavorativo(iso){
+  const FESTE = ['01-01','01-06','04-25','05-01','06-02','08-15','11-01','12-08','12-25','12-26'];
+  const d = new Date(iso+'T12:00:00');
+  while(d.getDay()===0 || d.getDay()===6 || FESTE.includes(String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')))
+    d.setDate(d.getDate()+1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function fmtData(d){
   if(!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '—';
@@ -1091,7 +1211,7 @@ function hrefSito(s){
 function plurale(n, uno, tanti){ return n+' '+(n===1 ? uno : tanti); }
 // minuscolo e senza accenti: "zane" trova "Zanè"
 function normCerca(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
-function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),2400); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'), Math.max(2400, String(msg).length*65)); }
 
 /* ---------- persistenza (localStorage con fallback in memoria) ---------- */
 let lsOk = true;
@@ -1109,7 +1229,7 @@ function salvaLocale(){
     // Quota piena: senza questo avviso il salvataggio fallisce da qui in poi senza
     // che l'utente se ne accorga, finché non chiude il browser e perde tutto.
     const b = document.getElementById('bannerMem');
-    if(b){ b.textContent = '⚠ Spazio di salvataggio locale esaurito: le ultime modifiche potrebbero non essere salvate. Esporta un backup e libera spazio (es. rimuovi qualche foto cliente).'; b.style.display = 'block'; }
+    if(b){ b.textContent = 'Spazio di salvataggio locale esaurito: le ultime modifiche potrebbero non essere salvate. Esporta un backup e libera spazio (es. rimuovi qualche foto cliente).'; b.style.display = 'block'; }
   }
 }
 function salva(){
@@ -1159,7 +1279,10 @@ function migraDati(){
   db.cantieri = Array.isArray(db.cantieri) ? db.cantieri : [];
   db.listino = Array.isArray(db.listino) ? db.listino : [];
   db.versamenti = Array.isArray(db.versamenti) ? db.versamenti : [];
-  if(db.counters.xml == null) db.counters.xml = 0;   // progressivo di trasmissione SdI
+  // contatori: sempre interi >= 0 (un blob con counters:{} darebbe "PR-NaN")
+  const cpr = parseInt(db.counters.pr, 10), cxml = parseInt(db.counters.xml, 10);
+  db.counters.pr = cpr >= 0 ? cpr : 0;
+  db.counters.xml = cxml >= 0 ? cxml : 0;   // progressivo di trasmissione SdI
   // profilo fornitore: solo i campi noti, sempre stringhe (finiscono in PDF e XML)
   const pf = (db.profilo && typeof db.profilo === 'object' && !Array.isArray(db.profilo)) ? db.profilo : {};
   db.profilo = {};
@@ -1170,7 +1293,15 @@ function migraDati(){
     db.aliquotaAccantonamento = ALIQUOTA_ACC;
   if(typeof db.impostaSostitutiva !== 'number' || !(db.impostaSostitutiva >= 0 && db.impostaSostitutiva <= 0.5))
     db.impostaSostitutiva = IMPOSTA_SOSTITUTIVA;
-  db.clienti = db.clienti.filter(c => c && typeof c === 'object');
+  if(typeof db.aliquotaInps !== 'number' || !(db.aliquotaInps >= 0 && db.aliquotaInps <= 0.5))
+    db.aliquotaInps = ALIQUOTA_INPS;
+  // anche fatture, preventivi e progetti: un elemento null o non-oggetto farebbe lanciare
+  // migraDati all'avvio, e l'app resterebbe bianca finché non si svuota il browser
+  const soloOggetti = r => r && typeof r === 'object' && !Array.isArray(r);
+  db.clienti = db.clienti.filter(soloOggetti);
+  db.fatture = db.fatture.filter(soloOggetti);
+  db.preventivi = db.preventivi.filter(soloOggetti);
+  db.progetti = db.progetti.filter(soloOggetti);
   (db.clienti||[]).forEach(c=>{
     if(!idValido(c.id)) c.id = uid();
     // campi di testo: sempre stringhe. Un numero o un oggetto arrivato da un backup
@@ -1183,8 +1314,17 @@ function migraDati(){
     // foto: solo data-URI immagine valida (scarta valori manomessi da un backup importato o dal cloud)
     if(c.foto && !/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(c.foto)) c.foto = '';
   });
+  // allegati: solo oggetti con nome e percorso nel formato che crea l'app (utente/tipo/id/file), mai "../"
+  ['preventivi','progetti','fatture'].forEach(k=>(db[k]||[]).forEach(r=>{
+    if(!r || typeof r !== 'object') return;
+    r.allegati = (Array.isArray(r.allegati) ? r.allegati : []).filter(a=>a && typeof a.nome==='string' && typeof a.path==='string'
+      && /^[0-9a-f-]{36}\/[a-z]+\/[A-Za-z0-9_-]+\/[^\/\\]+$/.test(a.path) && a.path.indexOf('..')<0)
+      .map(a=>({ nome:a.nome.slice(0,200), path:a.path }));
+  }));
   (db.fatture||[]).forEach(f=>{
     if(!idValido(f.id)) f.id = uid();
+    if(Array.isArray(f.voci)) f.voci = f.voci.filter(soloOggetti);
+    ['dataEmissione','scadenzaPagamento','dataIncasso','mese'].forEach(k=>{ if(f[k] != null && typeof f[k] !== 'string') f[k] = ''; });
     if(!Array.isArray(f.voci) || !f.voci.length){
       const imp = f.imponibile != null ? f.imponibile : f.totale;
       f.voci = [{ descrizione: f.titolo || 'Prestazione professionale', dettaglio:'', importo: imp != null ? imp : null }];
@@ -1207,8 +1347,12 @@ function migraDati(){
     if(!idValido(p.id)) p.id = uid();
     if(!Array.isArray(p.voci))
       p.voci = p.importo != null ? [{ descrizione: p.titolo || '', dettaglio:'', importo: p.importo }] : [];
+    p.voci = p.voci.filter(soloOggetti);
     p.voci.forEach(v=>{ if(v.importo != null) v.importo = numOK(v.importo); });
     if(!Array.isArray(p.software)) p.software = [];
+    p.software = p.software.filter(soloOggetti);
+    if(!Array.isArray(p.servizi)) p.servizi = [];
+    ['dataInvio','validoFino'].forEach(k=>{ if(p[k] != null && typeof p[k] !== 'string') p[k] = ''; });
     p.software.forEach(s=>{ if(s.importo != null) s.importo = numOK(s.importo); });
     if(p.importo != null) p.importo = numOK(p.importo);
     if(!STATI_PREVENTIVO.includes(p.stato)) p.stato = 'Bozza';
@@ -1220,6 +1364,8 @@ function migraDati(){
   (db.progetti||[]).forEach(g=>{
     if(!idValido(g.id)) g.id = uid();
     if(g.valore != null) g.valore = numOK(g.valore);
+    if(!Array.isArray(g.servizi)) g.servizi = [];
+    ['dataInizio','scadenza'].forEach(k=>{ if(g[k] != null && typeof g[k] !== 'string') g[k] = ''; });
     if(!STATI_PROGETTO.includes(g.stato)) g.stato = 'Non iniziato';
   });
   // Listino: le voci riutilizzabili con cui si riempiono i cantieri.
@@ -1301,6 +1447,16 @@ function migraDati(){
     if(m) maxPr = Math.max(maxPr, parseInt(m[1],10));
   });
   if((db.counters.pr||0) < maxPr) db.counters.pr = maxPr;
+  // idem per il progressivo di trasmissione: mai sotto il massimo già assegnato a una fattura
+  let maxXml = 0;
+  db.fatture.forEach(f=>{ if(f.xmlProgressivo > maxXml) maxXml = f.xmlProgressivo; });
+  if(db.counters.xml < maxXml) db.counters.xml = maxXml;
+  // id duplicati (backup unito a mano): il secondo prende un id nuovo, altrimenti "elimina"
+  // e "modifica" colpirebbero due record insieme
+  [db.clienti, db.fatture, db.preventivi, db.progetti, db.cantieri, db.listino, db.versamenti].forEach(lista=>{
+    const visti = new Set();
+    lista.forEach(r=>{ if(visti.has(r.id)) r.id = uid(); visti.add(r.id); });
+  });
 }
 
 /* ---------- lookup ---------- */
@@ -1415,7 +1571,7 @@ function trovaRecord(entity, id){
 }
 function bottoneAllegati(entity, rec){
   const n = (rec.allegati||[]).length;
-  return `<button class="icon clip" onclick="apriAllegati('${entity}','${rec.id}')" title="Allegati">${ICO.clip}${n?'<span class="clip-n">'+n+'</span>':''}</button>`;
+  return `<button class="icon clip" onclick="apriAllegati('${entity}','${rec.id}')" title="Allegati" aria-label="Allegati di ${esc(rec.numero||rec.titolo||'questo documento')}${n?' ('+n+')':''}">${ICO.clip}${n?'<span class="clip-n">'+n+'</span>':''}</button>`;
 }
 window.apriAllegati = function(entity, id){
   const rec = trovaRecord(entity, id); if(!rec) return;
@@ -1425,10 +1581,10 @@ window.apriAllegati = function(entity, id){
     ? files.map((a,i)=>`<div class="mini-item">
         <span class="tt" style="word-break:break-all">${esc(a.nome)}</span>
         <button class="btn mini" onclick="apriAllegato('${entity}','${id}',${i})">Apri</button>
-        <button class="icon" onclick="eliminaAllegato('${entity}','${id}',${i})" title="Elimina">${ICO.trash}</button>
+        <button class="icon" onclick="eliminaAllegato('${entity}','${id}',${i})" title="Elimina" aria-label="Elimina l'allegato ${esc(a.nome)}">${ICO.trash}</button>
       </div>`).join('')
     : '<div class="mini-item" style="color:var(--muted)">Nessun file allegato</div>';
-  const avvisoLogin = (!supa || !utente) ? '<div class="avviso" style="margin-bottom:12px">Per gli allegati serve l\'accesso cloud: tocca la nuvoletta ed entra col tuo account.</div>' : '';
+  const avvisoLogin = (!accessoOk()) ? '<div class="avviso" style="margin-bottom:12px">Per gli allegati serve l\'accesso cloud: tocca la nuvoletta ed entra col tuo account.</div>' : '';
   apriModal(`<h3>Allegati — ${esc(etichetta)}</h3>
     <p class="cloud-desc">${esc(rec.titolo)}</p>
     ${avvisoLogin}
@@ -1445,7 +1601,7 @@ const TIPI_ALLEGATO = ['application/pdf','image/png','image/jpeg','image/webp','
 window.caricaAllegato = async function(entity, id, input){
   const file = input.files[0]; if(!file) return;
   input.value='';
-  if(!supa || !utente){ alert('Accedi al cloud per caricare i file.'); return; }
+  if(!accessoOk()){ alert('Accedi al cloud per caricare i file.'); return; }
   if(file.size > 20*1024*1024){ alert('File troppo grande (max 20 MB).'); return; }
   if(!TIPI_ALLEGATO.includes(file.type)){ alert('Formato non supportato: carica un PDF o una foto (JPEG, PNG, WEBP, HEIC).'); return; }
   const rec = trovaRecord(entity, id); if(!rec) return;
@@ -1463,18 +1619,19 @@ window.caricaAllegato = async function(entity, id, input){
 };
 window.apriAllegato = async function(entity, id, idx){
   const rec = trovaRecord(entity, id); if(!rec || !rec.allegati || !rec.allegati[idx]) return;
-  if(!supa || !utente){ alert('Accedi al cloud per aprire i file.'); return; }
+  if(!accessoOk()){ alert('Accedi al cloud per aprire i file.'); return; }
   try{
     const { data, error } = await supa.storage.from(BUCKET).createSignedUrl(rec.allegati[idx].path, 3600);
     if(error) throw error;
-    window.open(data.signedUrl, '_blank');
+    if(typeof data.signedUrl !== 'string' || data.signedUrl.indexOf(SUPA_URL + '/') !== 0) throw new Error('indirizzo non valido');
+    window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
   }catch(e){ alert('Non riesco ad aprire il file: '+(e.message||'errore di rete')); }
 };
 window.eliminaAllegato = async function(entity, id, idx){
   const rec = trovaRecord(entity, id); if(!rec || !rec.allegati || !rec.allegati[idx]) return;
   if(!confirm('Eliminare "'+rec.allegati[idx].nome+'"?')) return;
   try{
-    if(supa && utente) await supa.storage.from(BUCKET).remove([rec.allegati[idx].path]);
+    if(accessoOk()) await supa.storage.from(BUCKET).remove([rec.allegati[idx].path]);
   }catch(e){}
   rec.allegati.splice(idx,1);
   salva(); toast('File eliminato');
@@ -1485,11 +1642,11 @@ window.eliminaAllegato = async function(entity, id, idx){
    colleghi a qualcosa (il piano free di Supabase ha 1 GB). Se non si è connessi
    non si può cancellare nulla: meglio avvisare prima che lasciare rifiuti muti. */
 function allegatiNonEliminabili(rec){
-  return (rec.allegati||[]).length && (!supa || !utente);
+  return (rec.allegati||[]).length && !accessoOk();
 }
 function rimuoviAllegatiDi(rec){
   const paths = (rec.allegati||[]).map(a=>a.path).filter(Boolean);
-  if(!paths.length || !supa || !utente) return;
+  if(!paths.length || !accessoOk()) return;
   // non blocca l'eliminazione del record: se la rete cade, il dato locale va via
   // lo stesso e restano al massimo dei file orfani, non un record a metà
   Promise.resolve(supa.storage.from(BUCKET).remove(paths)).catch(()=>{});
@@ -1500,12 +1657,14 @@ function rimuoviAllegatiDi(rec){
 // incassato, accantonamento) va sottratta, non sommata come ricavo positivo.
 function segnoDoc(f){ return f.tipoDoc==='Nota di credito' ? -1 : 1; }
 function valoreDoc(f){ return (parseFloat(f.totale)||0) * segnoDoc(f); }
+// Il bollo addebitato in rivalsa (rivalsaBollo) è un rimborso, non reddito:
+// l'imponibile, quando c'è, lo esclude già (il totale invece lo include).
+function baseIncasso(f){
+  return (f.imponibile!=null ? parseFloat(f.imponibile)||0 : (parseFloat(f.totale)||0)) * segnoDoc(f);
+}
 function accantonare(f){
   if(f.statoPagamento!=='Pagata') return 0;
-  // Il bollo addebitato in rivalsa (rivalsaBollo) è un rimborso, non reddito:
-  // l'imponibile, quando c'è, lo esclude già (il totale invece lo include).
-  const base = (f.imponibile!=null ? parseFloat(f.imponibile)||0 : (parseFloat(f.totale)||0)) * segnoDoc(f);
-  return arrot(base * (db.aliquotaAccantonamento!=null ? db.aliquotaAccantonamento : ALIQUOTA_ACC));
+  return arrot(baseIncasso(f) * (db.aliquotaAccantonamento!=null ? db.aliquotaAccantonamento : ALIQUOTA_ACC));
 }
 
 /* ---------- salvadanaio: accantonato − versato = quanto tenere da parte ----------
@@ -1516,7 +1675,8 @@ function accantonatoAnno(anno){
   return arrot(somma(db.fatture.filter(f=>f.statoPagamento==='Pagata' && annoCompetenza(f)===anno), accantonare));
 }
 function versatoAnno(anno){
-  return arrot(somma(db.versamenti.filter(v=>v.anno===anno), v=>v.importo));
+  // i bolli hanno un fondo a parte: non scalano il residuo delle tasse
+  return arrot(somma(db.versamenti.filter(v=>v.anno===anno && v.tipo!=='Bollo'), v=>v.importo));
 }
 function salvadanaio(anno){
   const accantonato = accantonatoAnno(anno), versato = versatoAnno(anno);
@@ -1530,16 +1690,128 @@ function anniTasse(){
   db.versamenti.forEach(v=>set.add(v.anno));
   return [...set].sort((a,b)=>b-a);
 }
-/* Le due date in cui il forfettario versa, sempre nell'anno DOPO quello d'imposta. */
-function scadenzeFiscali(anno){
-  return [
-    { data:(anno+1)+'-06-30', cosa:'Saldo '+anno+' e primo acconto '+(anno+1) },
-    { data:(anno+1)+'-11-30', cosa:'Secondo acconto '+(anno+1) }
-  ];
+/* Stima di quanto si deve allo Stato per un anno d'imposta, dall'incassato (per cassa):
+   imponibile = incassato × 78%; INPS = imponibile × aliquota; imposta = (imponibile − INPS) × aliquota. */
+function incassatoAnno(anno){
+  return arrot(somma(db.fatture.filter(f=>f.statoPagamento==='Pagata' && annoCompetenza(f)===anno), baseIncasso));
 }
-function prossimaScadenzaFiscale(anno){
-  const o = oggi();
-  return scadenzeFiscali(anno).find(s=>s.data >= o) || null;
+function stimaImposte(anno){ return Object.assign({ anno }, stimaDaIncassato(incassatoAnno(anno))); }
+function stimaDaIncassato(incassato){
+  const imponibile = arrot(Math.max(0, incassato) * COEFF_REDDITIVITA);
+  const inps = arrot(imponibile * db.aliquotaInps);
+  const imposta = arrot(Math.max(0, imponibile - inps) * db.impostaSostitutiva);
+  return { incassato, imponibile, inps, imposta, totale: arrot(inps + imposta) };
+}
+/* Acconti dell'anno dopo: imposta = 100% del saldo (in due rate del 50%, ma in
+   un'unica rata a novembre se piccola, e niente se minuscola); INPS = 40% + 40%. */
+function accontiSuStima(s){
+  const tot = s.imposta < ACCONTO_IMPOSTA_MIN ? 0 : s.imposta;
+  const unica = tot > 0 && tot < ACCONTO_IMPOSTA_RATA_UNICA;
+  const imposta1 = unica ? 0 : arrot(tot * 0.5);
+  return { unica, imposta1, imposta2: arrot(tot - imposta1),
+           inps1: arrot(s.inps * ACCONTO_INPS_QUOTA), inps2: arrot(s.inps * ACCONTO_INPS_QUOTA) };
+}
+/* Piano dei versamenti F24 per un anno d'imposta, nell'anno dopo, con quanto è già stato pagato.
+   - saldo dell'anno: dovuto = imposta + INPS stimate; versato = tutti i versamenti registrati
+     per quell'anno (acconti già pagati compresi), tranne i bolli;
+   - acconti dell'anno dopo: versato = i versamenti di tipo "Acconto" registrati con l'anno dopo,
+     assegnati prima alla rata di giugno e poi a quella di novembre. */
+function versatoTipi(anno, tipi){
+  return arrot(somma(db.versamenti.filter(v=>v.anno===anno && tipi.includes(v.tipo)), v=>v.importo));
+}
+function pianoF24(anno, st){
+  st = st || stimaImposte(anno);
+  const ac = accontiSuStima(st), n = anno + 1;
+  const saldo = st.totale;
+  const a1 = arrot(ac.imposta1 + ac.inps1), a2 = arrot(ac.imposta2 + ac.inps2);
+  const sPag = Math.min(saldo, versatoAnno(anno));
+  const A = versatoTipi(n, ['Acconto']);
+  const a1Pag = Math.min(a1, A), a2Pag = Math.min(a2, arrot(A - a1Pag));
+  const voci = l => l.filter(v=>v.importo > 0);
+  const giu = voci([
+    { cosa:'Saldo imposta sostitutiva '+anno, importo:st.imposta },
+    { cosa:'Saldo INPS '+anno, importo:st.inps },
+    { cosa:'1º acconto imposta '+n, importo:ac.imposta1 },
+    { cosa:'1º acconto INPS '+n, importo:ac.inps1 }]);
+  const nov = voci([
+    { cosa:(ac.unica?'Acconto imposta '+n+' (rata unica)':'2º acconto imposta '+n), importo:ac.imposta2 },
+    { cosa:'2º acconto INPS '+n, importo:ac.inps2 }]);
+  const riga = (data, cosa, v, dovuto, versato, extra) => Object.assign({
+    data, cosa, voci:v, dovuto:arrot(dovuto), versato:arrot(versato), importo:arrot(dovuto - versato) }, extra);
+  return { anno, n, st, ac, saldo, a1, a2,
+    scadenze:[
+      riga(giornoLavorativo(n+'-06-30'), 'Saldo '+anno+(a1>0?' e primo acconto '+n:''), giu, saldo + a1, sPag + a1Pag),
+      riga(giornoLavorativo(n+'-11-30'), 'Secondo acconto '+n, nov, a2, a2Pag, { unica:ac.unica })
+    ] };
+}
+function scadenzeFiscali(anno){ return pianoF24(anno).scadenze; }
+/* Tutto quello che c'è da pagare allo Stato, di ogni anno, in ordine di data: F24 e bolli,
+   già al netto di quanto registrato come versato. Si ricalcola ad ogni apertura: segue le fatture. */
+function pagamentiFiscali(){
+  const anni = new Set([new Date().getFullYear()]);
+  db.fatture.forEach(f=>{
+    if(f.statoPagamento!=='Da emettere' && f.dataEmissione) anni.add(annoDaData(f.dataEmissione));
+    if(f.statoPagamento==='Pagata') anni.add(annoCompetenza(f));
+  });
+  db.versamenti.forEach(v=>anni.add(v.anno));
+  const o = oggi(), out = [];
+  [...anni].forEach(N=>{
+    pianoF24(N).scadenze.forEach(x=>{
+      if(x.importo > 0) out.push({ tipo:'F24', anno:N, data:x.data, titolo:'F24 · '+x.cosa.charAt(0).toLowerCase()+x.cosa.slice(1), importo:x.importo });
+    });
+    bolliAnno(N).scadenze.forEach(x=>{
+      if(x.residuo > 0) out.push({ tipo:'Bollo', anno:N, data:x.data, titolo:'Bolli fatture '+N+' · '+x.trimestri.join(' + ')+' trimestre', importo:x.residuo });
+    });
+  });
+  out.forEach(x=>{ x.inRitardo = x.data < o; });
+  return out.sort((x,y)=>x.data.localeCompare(y.data));
+}
+/* Fatture emesse ma non ancora incassate: non contano (si tassa per cassa), ma se le incassi
+   nell'anno in corso le scadenze salgono. Questo è di quanto. */
+function totaleF24Anno(st){
+  const a = accontiSuStima(st);
+  return arrot(st.totale + a.imposta1 + a.imposta2 + a.inps1 + a.inps2);
+}
+function previsioneFattureEmesse(anno){
+  const attesa = db.fatture.filter(f=>f.statoPagamento==='Emessa' || f.statoPagamento==='Scaduta');
+  const extra = arrot(somma(attesa, baseIncasso));
+  const ora = stimaImposte(anno);
+  const poi = stimaDaIncassato(arrot(ora.incassato + extra));
+  return { n:attesa.length, extra, aumento: arrot(totaleF24Anno(poi) - totaleF24Anno(ora)) };
+}
+
+/* ---------- fondo bolli ----------
+   Il bollo da 2 € sulle fatture sopra 77,47 € è un costo di chi emette, a meno che
+   sia addebitato al cliente in rivalsa. Si conta per DATA DI EMISSIONE (non d'incasso)
+   e si versa per trimestre. Con importi piccoli si può rinviare alla scadenza dopo. */
+function ultimoFebbraio(anno){ return anno+'-02-'+new Date(anno, 2, 0).getDate(); }
+function bolliAnno(anno){
+  const n = [0,0,0,0];
+  db.fatture.forEach(f=>{
+    if(f.statoPagamento==='Da emettere') return;   // anche con rivalsa il bollo si versa allo Stato (il cliente lo rimborsa)
+    const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(f.dataEmissione||'');
+    if(!m || parseInt(m[1],10)!==anno || !calcolaFattura(f).bolloDovuto) return;
+    n[Math.floor((parseInt(m[2],10)-1)/3)]++;
+  });
+  const q = n.map(x=>x*IMPORTO_BOLLO), S = SOGLIA_BOLLO_DIFFERIMENTO;
+  const scadQ = [
+    q[0] > S ? anno+'-05-31' : (q[0]+q[1] > S ? anno+'-09-30' : anno+'-11-30'),
+    q[0]+q[1] > S ? anno+'-09-30' : anno+'-11-30',
+    q[2] > S ? anno+'-11-30' : ultimoFebbraio(anno+1),
+    ultimoFebbraio(anno+1)
+  ].map(giornoLavorativo);
+  const perData = {};
+  q.forEach((imp,i)=>{
+    if(!imp) return;
+    const o = perData[scadQ[i]] || (perData[scadQ[i]] = { data:scadQ[i], importo:0, trimestri:[] });
+    o.importo = arrot(o.importo + imp); o.trimestri.push((i+1)+'º');
+  });
+  const dovuto = arrot(somma(q, x=>x));
+  const versato = arrot(somma(db.versamenti.filter(v=>v.anno===anno && v.tipo==='Bollo'), v=>v.importo));
+  const scadenze = Object.values(perData).sort((a,b)=>a.data.localeCompare(b.data));
+  let resto = versato;   // i pagamenti registrati coprono prima le scadenze più vecchie
+  scadenze.forEach(x=>{ const pag = Math.min(x.importo, Math.max(0, resto)); resto = arrot(resto - pag); x.versato = arrot(pag); x.residuo = arrot(x.importo - pag); });
+  return { anno, fatture:n.reduce((a,b)=>a+b,0), dovuto, versato, residuo:arrot(dovuto-versato), scadenze };
 }
 
 /* ---------- stato UI ---------- */
@@ -1559,11 +1831,32 @@ function costruisciNav(){
 /* ============================================================
    RENDER
    ============================================================ */
+/* Un ridisegno (cambio periodo, quantità, stato) sostituisce i pulsanti: senza
+   questo il focus della tastiera cadrebbe sul <body> a ogni pressione. Si
+   riconosce lo stesso controllo dalla sua "firma" e gli si rida il focus. */
+function firmaFocus(el){
+  return [el.tagName, el.getAttribute('class')||'', el.getAttribute('onclick')||'', el.getAttribute('aria-label')||'',
+          el.getAttribute('data-id')||'', el.getAttribute('name')||'', el.getAttribute('data-view')||''].join('|');
+}
+function catturaFocus(){
+  const a = document.activeElement, app = $('#app');
+  return (a && app && a!==app && app.contains(a)) ? { tag:a.tagName, firma:firmaFocus(a) } : null;
+}
+function ripristinaFocus(f){
+  if(!f) return;
+  const app = $('#app');
+  for(const e of app.querySelectorAll(f.tag)){
+    if(firmaFocus(e)===f.firma){ try{ e.focus({preventScroll:true}); }catch(_){} return; }
+  }
+}
 function render(){
+  const _focus = catturaFocus();
   document.querySelectorAll('[data-view]').forEach(b=>{
     b.classList.toggle('active', b.dataset.view===ui.view
       || (ui.view==='cliente' && b.dataset.view==='clienti')
       || (ui.view==='cantiere' && b.dataset.view==='preventivi'));
+    // la voce attiva si dice anche a chi non vede il colore
+    if(b.classList.contains('active')) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
   });
   const app = $('#app');
   if(ui.view==='dashboard')  app.innerHTML = vDashboard();
@@ -1571,19 +1864,32 @@ function render(){
   if(ui.view==='preventivi') app.innerHTML = vPreventivi();
   if(ui.view==='progetti')   app.innerHTML = vProgetti();
   if(ui.view==='fatture')    app.innerHTML = vFatture();
+  if(ui.view==='tasse')      app.innerHTML = vTasse();
   if(ui.view==='cliente')    app.innerHTML = vClienteDettaglio();
   if(ui.view==='cantiere')   app.innerHTML = vCantiere();
   bindDnD(app);
   try{ window.scrollTo(0,0); }catch(e){}
+  ripristinaFocus(_focus);
 }
-function vai(view, clienteId){ ui.view=view; ui.clienteId=clienteId||null; render(); }
+/* Dopo un cambio di vista il focus va al titolo (la pagina non si ricarica: senza
+   questo, tastiera e screen reader restano sul bottone di prima) e il titolo
+   della scheda del browser dice dove si è. */
+const TITOLI_VISTA = { dashboard:'Dashboard', clienti:'Clienti', preventivi:'Preventivi', progetti:'Progetti', fatture:'Fatture', tasse:'Tasse', cliente:'Cliente', cantiere:'Cantiere' };
+function vai(view, clienteId){
+  ui.view=view; ui.clienteId=clienteId||null; render();
+  document.title = (TITOLI_VISTA[view]||'Gestionale') + ' — Gestionale Nick';
+  const h = document.querySelector('#app h1');
+  if(h){ h.tabIndex = -1; try{ h.focus({preventScroll:true}); }catch(e){} }
+}
 window.vai = vai;
 /* Ridisegna solo il cantiere aperto, SENZA riportare la pagina in cima.
    render() fa sempre scrollTo(0,0): su una lista lunga, ogni tocco su "+"
    rimanderebbe l'elenco all'inizio. */
 function aggiornaCantiere(){
   if(ui.view !== 'cantiere'){ render(); return; }
+  const _focus = catturaFocus();
   $('#app').innerHTML = vCantiere();
+  ripristinaFocus(_focus);
 }
 
 /* ---------- DASHBOARD ---------- */
@@ -1607,11 +1913,11 @@ function vDashboard(){
   // La card di enfasi guarda l'ANNO in corso, non il totale di sempre: è la
   // cifra che conta per il forfettario, che ragiona per anno d'imposta.
   const pagateAnno = pagate.filter(f=>annoCompetenza(f)===annoFisc);
-  const incassatoAnno = somma(pagateAnno, valoreDoc);
+  const incassatoAnno = somma(pagateAnno, baseIncasso);
   const emessoAnno = somma(emesse.filter(f=>annoDaData(f.dataEmissione)===annoFisc), valoreDoc);
 
   return `
-  <div class="sec-head"><h2>Dashboard</h2><span class="sub">${fmtData(oggi())}</span></div>
+  <div class="sec-head"><h1>Dashboard</h1><span class="sub">${fmtData(oggi())}</span></div>
   <div class="cards">
     <div class="stat acc hero">
       <div class="hero-grid">
@@ -1648,11 +1954,11 @@ function vDashboard(){
       <div class="det">${inCorso.length} ${inCorso.length===1?'progetto in corso':'progetti in corso'}</div>
     </div>
     <div class="stat">
-      <div class="toprow"><div class="lbl">Tasse ${annoFisc}</div><button class="info-i" onclick="apriInfoTasse()" title="Come viene calcolato">i</button></div>
+      <div class="toprow"><div class="lbl">Tasse ${annoFisc}</div><button class="info-i" onclick="apriInfoTasse()" title="Come viene calcolato" aria-label="Come viene calcolata la stima delle tasse">i</button></div>
       <div class="big">${eur(sd.residuo)}</div>
       <div class="det">${sd.versato
         ? 'accantonato '+eur(sd.accantonato)+' · versato '+eur(sd.versato)
-        : 'da tenere da parte · ~'+fmtPerc(db.aliquotaAccantonamento)+'% di ogni incasso'}<button class="linkino-btn" onclick="apriSalvadanaio()">Salvadanaio</button></div>
+        : 'da tenere da parte · ~'+fmtPerc(db.aliquotaAccantonamento)+'% di ogni incasso'}<button class="linkino-btn" onclick="apriSalvadanaio()">Apri Tasse</button></div>
     </div>
   </div>
 
@@ -1692,7 +1998,7 @@ function resDelta(cur, prev){
   const p = Math.round((cur-prev)/prev*100);
   if(p===0) return ' · = periodo prec.';
   const su = p>0;
-  return ' · <b style="color:'+(su?'var(--ok)':'var(--danger)')+'">'+(su?'▲':'▼')+' '+Math.abs(p)+'%</b> vs prec.';
+  return ' · <b style="color:'+(su?'var(--ok)':'var(--danger)')+'">'+(su?ICO.up:ICO.down)+' '+Math.abs(p)+'%<span class="sr-only">'+(su?' in aumento':' in calo')+'</span></b> vs prec.';
 }
 /* resRender mantiene la posizione di scroll: il Resoconto sta in fondo alla
    Dashboard, un salto in cima a ogni cambio periodo sarebbe fastidioso. */
@@ -1726,7 +2032,7 @@ function tabella(intestazioni, righeHtml, vuotoMsg){
   if(!righeHtml){
     return '<div class="twrap"><div class="vuoto" style="padding:14px">'+vuotoMsg+'</div></div>';
   }
-  return '<div class="twrap"><table><thead><tr>'
+  return '<p class="scroll-hint">Scorri la tabella di lato per vedere tutte le colonne.</p><div class="twrap scroll-x" role="region" tabindex="0" aria-label="Tabella: scorri di lato per le altre colonne"><table><thead><tr>'
     + intestazioni.map(h=>'<th>'+h+'</th>').join('')
     + '</tr></thead><tbody>'+righeHtml+'</tbody></table></div>';
 }
@@ -1839,7 +2145,7 @@ function svgAndamento(mesi){
       </g>`;
     }
     const hl = sel ? `<rect x="${ml+i*gw+2}" y="${mt}" width="${gw-4}" height="${ph}" rx="8" class="chart-hl"/>` : '';
-    return `<g class="chart-mese" onclick="chartSelMese(${m.anno},${m.mese})">
+    return `<g class="chart-mese" role="button" tabindex="0" aria-pressed="${sel}" aria-label="${esc(MESI[m.mese]+' '+m.anno+': emesso '+eur(m.emesso)+', incassato '+eur(m.incassato))}" onclick="chartSelMese(${m.anno},${m.mese})">
       ${hl}
       <rect x="${ml+i*gw}" y="${mt}" width="${gw}" height="${ph}" fill="transparent"/>
       <path d="${barra(x1,y1,bw,y0-y1)}" class="${cls('chart-bar-1')}"><title>${esc(m.label+' '+m.anno)} · Emesso ${eur(m.emesso)}</title></path>
@@ -1849,7 +2155,7 @@ function svgAndamento(mesi){
     </g>`;
   }).join('');
 
-  return `<svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Andamento fatturato: emesso e incassato su 12 mesi">
+  return `<svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="group" aria-label="Andamento fatturato: emesso e incassato su 12 mesi. Scegli un mese per aprire il suo resoconto.">
     <defs><filter id="chartTipShadow" x="-40%" y="-40%" width="180%" height="180%">
       <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.22"/>
     </filter></defs>
@@ -1871,9 +2177,9 @@ function vChartAndamento(){
         <div class="chart-sub">12 mesi · clicca un mese o usa le frecce</div>
       </div>
       <div class="chart-nav">
-        <button class="btn neutro mini" onclick="chartNav(-1)" aria-label="Mese precedente">‹</button>
+        <button class="btn neutro mini solo" onclick="chartNav(-1)" aria-label="Mese precedente">${ICO.chevL}</button>
         <b>${esc(navLabel)}</b>
-        <button class="btn neutro mini" onclick="chartNav(1)" aria-label="Mese successivo">›</button>
+        <button class="btn neutro mini solo" onclick="chartNav(1)" aria-label="Mese successivo">${ICO.chevR}</button>
       </div>
       <div class="chart-legend">
         <span class="lk lk-1">Emesso <b>${eur0(somma(mesi,m=>m.emesso))}</b></span>
@@ -1919,11 +2225,11 @@ function vResoconto(){
 
   const barra = `
   <div class="res-bar" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 16px">
-    <select onchange="resSetMode(this.value)" style="padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--input);color:var(--ink);font-size:15px;font-weight:600">${selMode}</select>
+    <select onchange="resSetMode(this.value)" aria-label="Periodo del resoconto" style="padding:9px 12px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--input);color:var(--ink);font-size:16px;font-weight:600">${selMode}</select>
     <div style="display:flex;align-items:center;gap:8px">
-      <button class="btn neutro" onclick="resNav(-1)" aria-label="Periodo precedente" style="min-width:44px">‹</button>
+      <button class="btn neutro solo" onclick="resNav(-1)" aria-label="Periodo precedente" style="min-width:44px">${ICO.chevL}</button>
       <b style="min-width:150px;text-align:center;font-size:16px">${resLabel(mode,b)}</b>
-      <button class="btn neutro" onclick="resNav(1)" aria-label="Periodo successivo" style="min-width:44px">›</button>
+      <button class="btn neutro solo" onclick="resNav(1)" aria-label="Periodo successivo" style="min-width:44px">${ICO.chevR}</button>
     </div>
     <button class="btn" onclick="resOggi()">Oggi</button>
   </div>`;
@@ -2021,7 +2327,7 @@ function vResoconto(){
   return `
   <div class="res-sep"></div>
   <details class="res-wrap"${ui.resAperto?' open':''} ontoggle="ui.resAperto=this.open">
-    <summary><span class="res-ch">›</span><span class="res-tt">Resoconto</span><span class="res-hint">${resLabel(mode,b)} · grafico e tabelle</span></summary>
+    <summary><span class="res-ch" aria-hidden="true">${ICO.chevR}</span><span class="res-tt">Resoconto</span><span class="res-hint">${resLabel(mode,b)} · grafico e tabelle</span></summary>
     <div class="res-in">
   ${vChartAndamento()}
   ${barra}
@@ -2045,7 +2351,7 @@ function generaAvvisi(){
   const limS=lim.getFullYear()+'-'+String(lim.getMonth()+1).padStart(2,'0')+'-'+String(lim.getDate()).padStart(2,'0');
   // soglia 85.000€ del regime forfettario, sull'incassato dell'anno solare in corso
   const annoCorr = new Date().getFullYear();
-  const incassatoAnnoCorr = somma(db.fatture.filter(f=>f.statoPagamento==='Pagata' && annoCompetenza(f)===annoCorr), valoreDoc);
+  const incassatoAnnoCorr = somma(db.fatture.filter(f=>f.statoPagamento==='Pagata' && annoCompetenza(f)===annoCorr), baseIncasso);
   if(incassatoAnnoCorr >= SOGLIA_FORFETTARIO_USCITA_IMMEDIATA) out.push({t:'r',vista:'dashboard',
     titolo:'Superati i 100.000 € incassati nel '+annoCorr,
     testo:'Incassato '+eur(incassatoAnnoCorr)+'. Per legge sei uscito dal regime forfettario da questo momento, con l\'obbligo di applicare l\'IVA sulle fatture emesse da ora. Parlane subito col commercialista.'});
@@ -2055,6 +2361,16 @@ function generaAvvisi(){
   else if(incassatoAnnoCorr >= SOGLIA_FORFETTARIO*0.8) out.push({t:'a',vista:'dashboard',
     titolo:'Vicino alla soglia di 85.000 € ('+Math.round(incassatoAnnoCorr/SOGLIA_FORFETTARIO*100)+'%)',
     testo:'Incassato '+eur(incassatoAnnoCorr)+' nel '+annoCorr+'. Restano '+eur(SOGLIA_FORFETTARIO-incassatoAnnoCorr)+' prima della soglia: oltre 85.000 € esci dal regime forfettario dall\'anno dopo.'});
+  // scadenze fiscali: scadute o in arrivo nei prossimi 30 giorni
+  const pagFisc = pagamentiFiscali();
+  const fiscRit = pagFisc.filter(x=>x.inRitardo);
+  if(fiscRit.length) out.push({t:'r',vista:'tasse',
+    titolo:fiscRit.length===1?'1 pagamento fiscale scaduto':fiscRit.length+' pagamenti fiscali scaduti',
+    testo:'Totale '+eur(somma(fiscRit,x=>x.importo))+' (il più vecchio era del '+fmtData(fiscRit[0].data)+'). Se li hai già pagati, registra il versamento nella pagina Tasse.'});
+  const fiscVic = pagFisc.filter(x=>!x.inRitardo && x.data<=fraGiorni(30));
+  if(fiscVic.length) out.push({t:'a',vista:'tasse',
+    titolo:'Scadenza fiscale il '+fmtData(fiscVic[0].data),
+    testo:fiscVic.map(x=>x.titolo+' · '+eur(x.importo)).join(' — ')+'. Dettagli nella pagina Tasse.'});
   // i tuoi dati per fatture e XML
   const mp=datiProfiloMancanti();
   if(mp.length) out.push({t:'a',azione:'apriProfilo()',
@@ -2114,30 +2430,30 @@ function generaAvvisi(){
   const mensiliRitardo = mensili.filter(x=>x.ritardo), mensiliOk = mensili.filter(x=>!x.ritardo);
   if(mensiliRitardo.length===1){ const x=mensiliRitardo[0]; out.push({t:'r',vista:'dashboard',
     titolo:'Fattura '+nomeMese(x.key)+' da creare',
-    testo:'Per "'+esc(x.p.titolo)+'". In ritardo ⚠'}); }
+    testo:'Per "'+esc(x.p.titolo)+'". In ritardo.'}); }
   else if(mensiliRitardo.length>1) out.push({t:'r',vista:'dashboard',
     titolo:mensiliRitardo.length+' fatture mensili in ritardo',
-    testo:'Progetti ricorrenti non ancora fatturati per il mese di competenza. In ritardo ⚠'});
+    testo:'Progetti ricorrenti non ancora fatturati per il mese di competenza. In ritardo.'});
   if(mensiliOk.length===1){ const x=mensiliOk[0]; out.push({t:'a',vista:'dashboard',
     titolo:'Fattura '+nomeMese(x.key)+' da creare',
     testo:'Per "'+esc(x.p.titolo)+'".'}); }
   else if(mensiliOk.length>1) out.push({t:'a',vista:'dashboard',
     titolo:mensiliOk.length+' fatture mensili da creare',
     testo:'Progetti ricorrenti da fatturare per il mese in corso.'});
-  if(!out.length) out.push({t:'v',vista:'dashboard',titolo:'Tutto in ordine',testo:'Nessuna azione urgente al momento ✓'});
+  if(!out.length) out.push({t:'v',vista:'dashboard',titolo:'Tutto in ordine',testo:'Nessuna azione urgente al momento.'});
   return out;
 }
 function avvisiHTML(){
   const ordine={r:0,a:1,b:2,g:3,v:4};
   const items=generaAvvisi().sort((x,y)=>ordine[x.t]-ordine[y.t]).slice(0,8);
-  return `<div class="sec-head"><h2>Consigli & promemoria</h2><button class="btn mini" onclick="aggiornaAvvisi()">↻ Aggiorna</button></div>
-  <div class="avvisi-list">${items.map(x=>`<div class="avviso-item" onclick="${x.azione || `vai('${x.vista}')`}">
-    <span class="dot d-${x.t}"></span>
+  return `<div class="sec-head"><h2>Consigli & promemoria</h2><button class="btn mini" onclick="aggiornaAvvisi()">${ICO.refresh}Aggiorna</button></div>
+  <div class="avvisi-list">${items.map(x=>`<div class="avviso-item" role="button" tabindex="0" onclick="${x.azione || `vai('${x.vista}')`}">
+    <span class="dot d-${x.t}" aria-hidden="true"></span>
     <div><div class="avviso-tit">${x.titolo}</div><div class="avviso-desc">${x.testo}</div></div>
   </div>`).join('')}</div>`;
 }
 window.aggiornaAvvisi = function(){
-  if(supa && utente) sincronizzaOra();
+  if(accessoOk()) sincronizzaOra();
   else { render(); toast('Aggiornato'); }
 };
 
@@ -2147,7 +2463,7 @@ function promemoriaHTML(){
   if(!prom.length) return '';
   const righe = prom.map(x=>`<div class="mini-item ${x.ritardo?'ritardo':''}">
     <span class="tt">${esc(x.p.titolo)}</span>
-    <span style="font-size:12.5px;color:var(--muted)">${esc(nomeCliente(x.p.clienteId))} · ${nomeMese(x.key)}${x.ritardo?' <b style="color:var(--warn)">in ritardo ⚠</b>':''}</span>
+    <span style="font-size:12.5px;color:var(--muted)">${esc(nomeCliente(x.p.clienteId))} · ${nomeMese(x.key)}${x.ritardo?' <b style="color:var(--warn)">'+ICO.warn+'in ritardo</b>':''}</span>
     <span class="euro">${eur(x.p.valore)}</span>
     <button class="btn mini primary" onclick="creaFatturaMensile('${x.p.id}','${x.key}')">${ICO.plus}Fattura ${nomeMese(x.key).split(' ')[0]}</button>
   </div>`).join('');
@@ -2164,18 +2480,20 @@ window.apriInfoTasse = function(){
   <div class="taxrow">
     <div class="taxpill">Coefficiente di redditività<b>78%</b></div>
     <div class="taxpill">Imposta sostitutiva<b>${percSost}%</b></div>
-    <div class="taxpill">INPS Gestione Separata<b>~26%</b></div>
+    <div class="taxpill">INPS Gestione Separata<b>${fmtPerc(db.aliquotaInps)}%</b></div>
     <div class="taxpill">Accantonamento consigliato<b>~${percAcc}% dell'incasso</b></div>
   </div>
-  <div class="avviso">⚠ <b>Stima indicativa per pianificare i versamenti, non un calcolo ufficiale:</b> aliquota e INPS da confermare con il commercialista.</div>
+  <div class="avviso">${ICO.warn}<b>Stima indicativa per pianificare i versamenti, non un calcolo ufficiale:</b> aliquota e INPS da confermare con il commercialista.</div>
   <form class="frm" style="margin-top:14px" onsubmit="salvaAliquoteTasse(event)">
     <div><label>Imposta sostitutiva (%)</label><input type="number" name="impostaSostitutiva" step="0.01" min="0" max="50" value="${percSost}">
       <div class="nota-campo">5% nei primi 5 anni di attività, poi 15%. Qui è solo un promemoria: non entra da sola nel calcolo, aggiorna anche l'aliquota di accantonamento qui sotto quando cambia.</div></div>
+    <div><label>INPS Gestione Separata (%)</label><input type="number" name="aliquotaInps" step="0.01" min="0" max="50" value="${fmtPerc(db.aliquotaInps)}">
+      <div class="nota-campo">Usata per stimare gli importi delle scadenze nel salvadanaio (saldo e acconti INPS). Non cambia l'aliquota di accantonamento.</div></div>
     <div><label>Aliquota di accantonamento (%)</label><input type="number" name="aliquotaAccantonamento" step="0.01" min="0" max="70" value="${percAcc}">
       <div class="nota-campo">Percentuale di ogni incasso messa da parte: è quella usata davvero nei calcoli di dashboard, fatture e resoconto. Ricalcolala col commercialista quando cambia l'imposta sostitutiva.</div></div>
     <div class="frm-foot">
       <button type="button" class="btn neutro" onclick="chiudiModal()">Chiudi</button>
-      <button type="button" class="btn" onclick="apriSalvadanaio()">Vai al salvadanaio</button>
+      <button type="button" class="btn" onclick="apriSalvadanaio()">Vai a Tasse</button>
       <button type="submit" class="btn primary">Salva aliquote</button>
     </div>
   </form>`);
@@ -2185,12 +2503,16 @@ window.salvaAliquoteTasse = function(ev){
   const f = ev.target;
   const sost = numOK(f.elements.impostaSostitutiva.value);
   const acc  = numOK(f.elements.aliquotaAccantonamento.value);
-  if(sost==null || sost<0 || sost>50 || acc==null || acc<0 || acc>70){
-    alert('Inserisci due percentuali valide (imposta sostitutiva 0–50%, aliquota di accantonamento 0–70%).');
-    return;
-  }
+  const inps = numOK(f.elements.aliquotaInps.value);
+  togliErrori(f);
+  let primo = null;
+  [['impostaSostitutiva',sost,50],['aliquotaInps',inps,50],['aliquotaAccantonamento',acc,70]].forEach(([n,x,max])=>{
+    if(x==null || x<0 || x>max){ erroreCampo(f.elements[n], 'Inserisci una percentuale tra 0 e '+max+'.'); primo = primo || f.elements[n]; }
+  });
+  if(primo){ primo.focus(); return; }
   db.impostaSostitutiva = arrot(sost)/100;
   db.aliquotaAccantonamento = arrot(acc)/100;
+  db.aliquotaInps = arrot(inps)/100;
   salva(); chiudiModal(); toast('Aliquote aggiornate'); render();
 };
 
@@ -2201,70 +2523,167 @@ window.salvaAliquoteTasse = function(ev){
    pagato l'F24. Qui si registrano i versamenti, legati all'anno d'imposta
    (l'anno degli incassi), e il residuo torna a dire una cosa vera.
    ============================================================ */
+/* Il salvadanaio non è più un overlay: è la pagina "Tasse". Chi lo chiama
+   (dashboard, impostazioni, form versamenti) arriva lì, sull'anno richiesto. */
 window.apriSalvadanaio = function(anno){
   const a = parseInt(anno, 10);
-  const annoSel = isFinite(a) ? a : (ui.annoTasse || new Date().getFullYear());
-  ui.annoTasse = annoSel;
-  const s = salvadanaio(annoSel);
+  if(isFinite(a)) ui.annoTasse = a;
+  chiudiModal();
+  vai('tasse');
+};
+window.cambiaAnnoTasse = function(delta){
+  ui.annoTasse = (ui.annoTasse || new Date().getFullYear()) + delta;
+  render();
+};
+
+/* ---------- pagina TASSE: tutto il fiscale in tre schemi ----------
+   1. Saldo e acconti (F24)  2. Bolli  3. Versamenti registrati. */
+function righeVersamenti(lista, vuoto){
+  if(!lista.length) return `<div class="tx-vuoto">${vuoto}</div>`;
+  return `<div class="mini-list">` + lista.map(v=>`<div class="mini-item">
+      <span class="tt">${esc(v.tipo)}${v.note?'<span class="nota-campo" style="display:block">'+esc(v.note)+'</span>':''}</span>
+      <span style="font-size:12.5px;color:var(--muted)">${fmtData(v.data)}</span>
+      <span class="euro">${eur(v.importo)}</span>
+      <button class="icon" onclick="apriFormVersamento('${v.id}')" title="Modifica" aria-label="Modifica ${esc(v.tipo)} del ${fmtData(v.data)}">${ICO.pen}</button>
+      <button class="icon danger" onclick="eliminaVersamento('${v.id}')" title="Elimina" aria-label="Elimina ${esc(v.tipo)} del ${fmtData(v.data)}">${ICO.trash}</button>
+    </div>`).join('') + `</div>`;
+}
+function vTasse(){
+  const anno = ui.annoTasse || new Date().getFullYear();
+  ui.annoTasse = anno;
+  const n = anno + 1;
+  const s = salvadanaio(anno), st = stimaImposte(anno), ac = accontiSuStima(st), bo = bolliAnno(anno);
+  const piano = pianoF24(anno, st);
+  const pf = pagamentiFiscali();
+  const ritardo = pf.filter(x=>x.inRitardo), prox = pf.find(x=>!x.inRitardo);
+  const prev = anno === new Date().getFullYear() ? previsioneFattureEmesse(anno) : null;
+  const dash = x => x > 0 ? eur(x) : '<span class="tx-nulla" aria-label="niente">—</span>';
   const saldato = s.residuo <= 0 && s.accantonato > 0;
-  const perc = s.accantonato > 0
-    ? Math.max(0, Math.min(100, Math.round(s.versato / s.accantonato * 100)))
-    : (s.versato > 0 ? 100 : 0);
+  const perc = s.accantonato > 0 ? Math.max(0, Math.min(100, Math.round(s.versato / s.accantonato * 100))) : (s.versato > 0 ? 100 : 0);
+  const D1 = n+'-06-30', D2 = n+'-11-30';
+  const [sc1, sc2] = piano.scadenze;
+  const tot1 = sc1.dovuto, tot2 = sc2.dovuto;
 
-  const versamenti = db.versamenti.filter(v=>v.anno===annoSel)
-    .sort((x,y)=>String(y.data||'').localeCompare(String(x.data||'')));
-
-  // Vuoto che spiega cosa fare, non una riga grigia muta
-  const righe = versamenti.length
-    ? versamenti.map(v=>`<div class="mini-item">
-        <span class="tt">${esc(v.tipo)}${v.note?'<span class="nota-campo" style="display:block">'+esc(v.note)+'</span>':''}</span>
-        <span style="font-size:12.5px;color:var(--muted)">${fmtData(v.data)}</span>
-        <span class="euro">${eur(v.importo)}</span>
-        <button class="icon" onclick="apriFormVersamento('${v.id}')" title="Modifica" aria-label="Modifica versamento del ${fmtData(v.data)}">${ICO.pen}</button>
-        <button class="icon danger" onclick="eliminaVersamento('${v.id}')" title="Elimina" aria-label="Elimina versamento del ${fmtData(v.data)}">${ICO.trash}</button>
-      </div>`).join('')
-    : `<div class="mini-item" style="color:var(--muted);display:block">
-        Nessun versamento registrato per il ${annoSel}.<br>Quando paghi l'F24, segnalo qui: il residuo scende di conseguenza.
-      </div>`;
-
-  const pross = prossimaScadenzaFiscale(annoSel);
-  const avvisoScad = pross
-    ? `<div class="avviso">Prossima scadenza: <b>${fmtData(pross.data)}</b> (${tempoFa(pross.data)}) — ${esc(pross.cosa)}.</div>`
-    : `<div class="avviso">Le scadenze del ${annoSel} (30 giugno e 30 novembre ${annoSel+1}) sono passate.</div>`;
-
-  apriModal(`<h3>Salvadanaio tasse</h3>
-    <p class="cloud-desc">Quanto hai messo da parte per l'anno d'imposta, quanto hai già versato, quanto resta. Il forfettario tassa per cassa: conta l'anno in cui il soldo è <b>entrato</b>, non quello della fattura.</p>
-
-    <div class="sd-nav">
-      <button class="btn neutro" onclick="apriSalvadanaio(${annoSel-1})" aria-label="Anno precedente">‹</button>
-      <b>${annoSel}</b>
-      <button class="btn neutro" onclick="apriSalvadanaio(${annoSel+1})" aria-label="Anno successivo">›</button>
+  const tabella = st.incassato > 0 ? `
+    <table class="tx-tab">
+      <thead><tr><th scope="col">Voce</th>
+        <th scope="col">${fmtData(D1)}<span>${tempoFa(D1)}</span></th>
+        <th scope="col">${fmtData(D2)}<span>${tempoFa(D2)}</span></th>
+        <th scope="col">Totale</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Saldo ${anno}<span>imposta sostitutiva</span></th><td>${dash(st.imposta)}</td><td>${dash(0)}</td><td>${dash(st.imposta)}</td></tr>
+        <tr><th scope="row">Saldo ${anno}<span>INPS</span></th><td>${dash(st.inps)}</td><td>${dash(0)}</td><td>${dash(st.inps)}</td></tr>
+        <tr><th scope="row">Acconto ${n}<span>imposta sostitutiva</span></th><td>${dash(ac.imposta1)}</td><td>${dash(ac.imposta2)}</td><td>${dash(arrot(ac.imposta1+ac.imposta2))}</td></tr>
+        <tr><th scope="row">Acconto ${n}<span>INPS</span></th><td>${dash(ac.inps1)}</td><td>${dash(ac.inps2)}</td><td>${dash(arrot(ac.inps1+ac.inps2))}</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><th scope="row">Dovuto</th><td>${eur(tot1)}</td><td>${eur(tot2)}</td><td>${eur(arrot(tot1+tot2))}</td></tr>
+        <tr class="tx-sotto"><th scope="row">Già versato</th><td>${dash(sc1.versato)}</td><td>${dash(sc2.versato)}</td><td>${dash(arrot(sc1.versato+sc2.versato))}</td></tr>
+        <tr class="tx-resta"><th scope="row">Resta da pagare</th><td>${eur(sc1.importo)}</td><td>${eur(sc2.importo)}</td><td>${eur(arrot(sc1.importo+sc2.importo))}</td></tr>
+      </tfoot>
+    </table>
+    ${ac.unica ? '<div class="sd-nota">L\'acconto d\'imposta è piccolo: si paga tutto a novembre, in un\'unica rata.</div>' : ''}
+    <div class="tx-passi" aria-label="Come si arriva a questi numeri">
+      <span><b>${eur(st.incassato)}</b> incassato nel ${anno}</span><i aria-hidden="true">→</i>
+      <span><b>${eur(st.imponibile)}</b> imponibile (${fmtPerc(COEFF_REDDITIVITA)}%)</span><i aria-hidden="true">→</i>
+      <span><b>${eur(st.inps)}</b> INPS (${fmtPerc(db.aliquotaInps)}%)</span><i aria-hidden="true">→</i>
+      <span><b>${eur(st.imposta)}</b> imposta (${fmtPerc(db.impostaSostitutiva)}% sul resto)</span>
     </div>
+    ${prev && prev.n ? `<div class="tx-prev"><b>${plurale(prev.n,'fattura emessa','fatture emesse')} in attesa di incasso (${eur(prev.extra)}).</b> Finché non le incassi non contano. Se le incassi nel ${anno}, i versamenti qui sopra salgono di circa <b>${eur(prev.aumento)}</b>; se le incassi nel ${anno+1}, contano per il ${anno+1}.</div>` : ''}
+    <details class="tx-det"><summary>Cose da sapere sulle scadenze</summary>
+      <ul>
+        <li>Ogni anno una proroga può spostare il 30 giugno (nel 2026 per i forfettari è slittato a luglio): controlla il calendario ufficiale prima di pagare. Questa pagina usa le date ordinarie.</li>
+        <li>Saldo e primo acconto si possono pagare a rate, con interessi di circa lo 0,33% al mese. Il secondo acconto del 30 novembre no: va in un'unica soluzione.</li>
+        <li>Le stime vanno confermate col commercialista. Il pagamento si fa con il modello F24.</li>
+      </ul>
+    </details>`
+    : `<div class="tx-vuoto">Nessun incasso nel ${anno}: non c'è niente da pagare. Quando incassi una fattura, qui compaiono saldo e acconti stimati.</div>`;
 
+  const bolliScad = bo.scadenze.length ? `<div class="tx-scad">` + bo.scadenze.map(x=>`<div class="tx-scad-r">
+      <b>${fmtData(x.data)}</b><span class="quando">${tempoFa(x.data)} · ${x.trimestri.join(' + ')} trimestre</span><span class="tot">${eur(x.importo)}</span></div>`).join('')
+      + `</div><div class="sd-nota">Sotto i 5.000 € il bollo di un trimestre si può pagare alla scadenza successiva: qui sono già accorpati. Date ordinarie, senza spostamenti per i festivi.</div>`
+    : `<div class="tx-vuoto">Nessun bollo a tuo carico nel ${anno}.</div>`;
+  const versBollo = db.versamenti.filter(v=>v.anno===anno && v.tipo==='Bollo').sort((x,y)=>String(y.data||'').localeCompare(String(x.data||'')));
+  const versTasse = db.versamenti.filter(v=>v.anno===anno && v.tipo!=='Bollo').sort((x,y)=>String(y.data||'').localeCompare(String(x.data||'')));
+  const inPariBollo = bo.residuo <= 0 && bo.dovuto > 0;
+
+  return `
+  <div class="sec-head"><h1>Tasse</h1>
+    <span class="sub">anno d'imposta: conta quando incassi, non quando fatturi</span>
+    <button class="btn" onclick="apriInfoTasse()">Aliquote e calcolo</button></div>
+
+  <div class="sd-nav" style="justify-content:flex-start;margin:0 0 14px">
+    <button class="btn neutro solo" onclick="cambiaAnnoTasse(-1)" aria-label="Anno precedente">${ICO.chevL}</button>
+    <b>${anno}</b>
+    <button class="btn neutro solo" onclick="cambiaAnnoTasse(1)" aria-label="Anno successivo">${ICO.chevR}</button>
+  </div>
+
+  <div class="cards">
+    <div class="stat ${saldato?'':'hl'}">
+      <div class="lbl">${saldato?'Tasse in pari':'Da tenere da parte'}</div>
+      <div class="big">${eur(Math.abs(s.residuo))}</div>
+      <div class="det">accantonato ${eur(s.accantonato)} · versato ${eur(s.versato)}</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Prossima scadenza</div>
+      <div class="big">${prox ? fmtData(prox.data) : '—'}</div>
+      <div class="det">${prox ? tempoFa(prox.data)+' · '+eur(prox.importo) : 'Nessuna scadenza in arrivo'}</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">${inPariBollo?'Bolli in pari':'Bolli da pagare'}</div>
+      <div class="big">${eur(Math.abs(bo.residuo))}</div>
+      <div class="det">${plurale(bo.fatture,'fattura','fatture')} con bollo a tuo carico</div>
+    </div>
+  </div>
+
+  <section class="tx-sec" aria-labelledby="tx0">
+    <div class="tx-h"><h3 id="tx0">Cosa pagare e quando</h3></div>
+    <p class="tx-desc">Tutte le scadenze, di ogni anno, in ordine di data. Si aggiorna da sola con le fatture che incassi e con i versamenti che registri.</p>
+    ${ritardo.length ? `<div class="avviso" role="alert"><b>${plurale(ritardo.length,'pagamento scaduto','pagamenti scaduti')} per ${eur(arrot(somma(ritardo,x=>x.importo)))}.</b> Se li hai già pagati, registrali più sotto: spariscono da questa lista.</div>` : ''}
+    ${pf.length ? `<ul class="tx-cal">` + pf.map(x=>`<li class="${x.inRitardo?'ritardo':''}">
+        <div class="tx-cal-d"><b>${fmtData(x.data)}</b><span>${x.inRitardo ? 'IN RITARDO · '+tempoFa(x.data) : tempoFa(x.data)}</span></div>
+        <div class="tx-cal-t">${esc(x.titolo)}</div>
+        <div class="tx-cal-e">${eur(x.importo)}</div>
+      </li>`).join('') + `</ul>` : `<div class="tx-vuoto">Niente da pagare: sei in regola con quello che risulta dalle fatture e dai versamenti.</div>`}
+  </section>
+
+  <section class="tx-sec" aria-labelledby="tx1">
+    <div class="tx-h"><span class="tx-n" aria-hidden="true">1</span><h3 id="tx1">Dettaglio saldo e acconti (F24)</h3></div>
+    <p class="tx-desc">Quanto pagare allo Stato nel ${n} per i soldi incassati nel ${anno}: il <b>saldo</b> dell'anno e gli <b>acconti</b> (anticipo) di quello dopo.</p>
+    ${tabella}
+  </section>
+
+  <section class="tx-sec" aria-labelledby="tx2">
+    <div class="tx-h"><span class="tx-n" aria-hidden="true">2</span><h3 id="tx2">Bolli</h3></div>
+    <p class="tx-desc">2 € per ogni fattura sopra 77,47 € emessa senza rivalsa al cliente. Conta la data di <b>emissione</b>.</p>
+    <div class="sd-cifre">
+      <div><span class="k">Dovuto</span><span class="v">${eur(bo.dovuto)}</span></div>
+      <div><span class="k">Pagato</span><span class="v">${eur(bo.versato)}</span></div>
+      <div class="${inPariBollo?'sd-saldo':'sd-res'}"><span class="k">${inPariBollo?'In pari':'Da pagare'}</span><span class="v">${eur(Math.abs(bo.residuo))}</span></div>
+    </div>
+    <h4 class="tx-sub">Quando pagarli</h4>
+    ${bolliScad}
+    <h4 class="tx-sub">Pagamenti registrati</h4>
+    ${righeVersamenti(versBollo, 'Nessun pagamento di bollo registrato per il '+anno+'.')}
+    <div class="tx-azioni"><button type="button" class="btn" onclick="apriFormVersamento(null,'Bollo')">${ICO.plus}Registra pagamento bollo</button></div>
+  </section>
+
+  <section class="tx-sec" aria-labelledby="tx3">
+    <div class="tx-h"><span class="tx-n" aria-hidden="true">3</span><h3 id="tx3">Versamenti registrati</h3></div>
+    <p class="tx-desc">I pagamenti già fatti allo Stato per il ${anno}. Quando paghi l'F24, registrali qui: il "da tenere da parte" scende.</p>
     <div class="sd-cifre">
       <div><span class="k">Accantonato</span><span class="v">${eur(s.accantonato)}</span></div>
       <div><span class="k">Versato</span><span class="v">${eur(s.versato)}</span></div>
       <div class="${saldato?'sd-saldo':'sd-res'}"><span class="k">${saldato?'In pari':'Da tenere da parte'}</span><span class="v">${eur(Math.abs(s.residuo))}</span></div>
     </div>
     <div class="sd-bar"><i style="width:${perc}%"></i></div>
-    <div class="sd-perc">${s.accantonato > 0
-      ? 'Versato il <b>'+perc+'%</b> di quanto accantonato nel '+annoSel+'.'
-      : 'Nessun incasso registrato nel '+annoSel+': non c\'è ancora niente da accantonare.'}${
-      s.residuo < 0 ? ' Hai versato <b>'+eur(-s.residuo)+'</b> più di quanto accantonato.' : ''}</div>
+    <div class="sd-perc">${s.accantonato > 0 ? 'Versato il <b>'+perc+'%</b> di quanto accantonato nel '+anno+'.' : 'Nessun incasso registrato nel '+anno+': non c\'è ancora niente da accantonare.'}${s.residuo < 0 ? ' Hai versato <b>'+eur(-s.residuo)+'</b> più di quanto accantonato.' : ''}</div>
+    <div style="margin-top:12px">${righeVersamenti(versTasse, 'Nessun versamento registrato per il '+anno+'.')}</div>
+    <div class="tx-azioni"><button type="button" class="btn primary" onclick="apriFormVersamento()">${ICO.plus}Registra versamento</button></div>
+  </section>`;
+}
 
-    ${avvisoScad}
-
-    <div class="sec-head" style="margin:18px 0 10px"><h2 style="font-size:16px">Versamenti ${annoSel}</h2></div>
-    <div class="mini-list">${righe}</div>
-
-    <div class="frm" style="margin-top:16px"><div class="frm-foot">
-      <button type="button" class="btn neutro" onclick="chiudiModal()">Chiudi</button>
-      <button type="button" class="btn" onclick="apriInfoTasse()">Come si calcola</button>
-      <button type="button" class="btn primary" onclick="apriFormVersamento()">${ICO.plus}Registra versamento</button>
-    </div></div>`);
-};
-
-window.apriFormVersamento = function(id){
+window.apriFormVersamento = function(id, tipoPre){
   const v = id ? db.versamenti.find(x=>x.id===id) : {};
   if(id && !v){ toast('Versamento non trovato'); return; }
   const annoSel = id ? v.anno : (ui.annoTasse || new Date().getFullYear());
@@ -2273,10 +2692,10 @@ window.apriFormVersamento = function(id){
   <form class="frm" onsubmit="salvaVersamento(event)" autocomplete="off">
     <input type="hidden" name="_id" value="${id||''}">
     <div><label>Anno d'imposta *</label><input type="number" name="anno" required min="2000" max="2100" step="1" inputmode="numeric" value="${annoSel}">
-      <div class="nota-campo">L'anno degli incassi a cui si riferisce, non quello in cui paghi.</div></div>
+      <div class="nota-campo">L'anno degli incassi a cui si riferisce, non quello in cui paghi. Per un acconto metti l'anno che stai anticipando (acconto di giugno 2027 → 2027). Per il bollo, l'anno di emissione delle fatture.</div></div>
     <div><label>Importo (€) *</label><input type="number" name="importo" required min="0" step="0.01" inputmode="decimal" value="${v.importo!=null?v.importo:''}"></div>
     <div><label>Data del versamento</label><input type="date" name="data" value="${esc(v.data||oggi())}"></div>
-    <div><label>Tipo</label><select name="tipo">${opzioni(TIPI_VERSAMENTO, v.tipo||'Imposta sostitutiva')}</select></div>
+    <div><label>Tipo</label><select name="tipo">${opzioni(TIPI_VERSAMENTO, v.tipo||tipoPre||'Imposta sostitutiva')}</select></div>
     <div class="full"><label>Note</label><input type="text" name="note" maxlength="200" value="${esc(v.note)}" placeholder="es. F24 saldo + primo acconto"></div>
     <div class="frm-foot">
       <button type="button" class="btn neutro" onclick="apriSalvadanaio(${annoSel})">Annulla</button>
@@ -2288,6 +2707,7 @@ window.apriFormVersamento = function(id){
 window.salvaVersamento = function(ev){
   ev.preventDefault();
   const f = ev.target, val = n => f.elements[n].value.trim();
+  if(!controllaForm(f, {importi:['importo'], positivi:['importo']})) return;
   const id = val('_id');
   const imp = numOK(f.elements.importo.value);
   const a = parseInt(f.elements.anno.value, 10);
@@ -2360,7 +2780,7 @@ function vClienti(){
     </button>`;
   }).join('');
   return `
-  <div class="sec-head"><h2>Clienti</h2><button class="btn primary" onclick="apriFormCliente()">${ICO.plus}Nuovo</button></div>
+  <div class="sec-head"><h1>Clienti</h1><button class="btn primary" onclick="apriFormCliente()">${ICO.plus}Nuovo</button></div>
   ${db.clienti.length ? `
     <div class="clienti-tools">
       <input type="search" class="cerca" placeholder="Cerca cliente…" aria-label="Cerca cliente"
@@ -2457,12 +2877,12 @@ function vClienteDettaglio(){
   const col = coloreValido(c.colore);
 
   return `
-  <div class="sec-head"><button class="btn neutro" onclick="vai('clienti')">← Clienti</button></div>
+  <div class="sec-head"><button class="btn neutro" onclick="vai('clienti')">${ICO.arrowL}Clienti</button></div>
   <div class="dettaglio-info"${col?' style="--c:'+col+'"':''}>
     <div class="dett-head">
       ${avatarHTML(c)}
       <div class="dett-tit">
-        <h2>${esc(c.nome)}</h2>
+        <h1>${esc(c.nome)}</h1>
         ${sottotitoloCliente(c)?'<div class="dett-sotto">'+esc(sottotitoloCliente(c))+'</div>':''}
       </div>
     </div>
@@ -2528,8 +2948,8 @@ function indiceFlusso(statiArr, stato){
 function frecce(entity, statiArr, stato, id){
   const i = indiceFlusso(statiArr, stato);
   return `<span class="mover">
-    <button class="mv" ${i<=0?'disabled':''} onclick="muovi('${entity}','${id}',-1)" aria-label="Sposta indietro">‹</button>
-    <button class="mv" ${i>=statiArr.length-1?'disabled':''} onclick="muovi('${entity}','${id}',1)" aria-label="Sposta avanti">›</button>
+    <button class="mv" ${i<=0?'disabled':''} onclick="muovi('${entity}','${id}',-1)" aria-label="Sposta indietro${i>0?' in «'+esc(statiArr[i-1])+'»':''}">${ICO.chevL}</button>
+    <button class="mv" ${i>=statiArr.length-1?'disabled':''} onclick="muovi('${entity}','${id}',1)" aria-label="Sposta avanti${i<statiArr.length-1?' in «'+esc(statiArr[i+1])+'»':''}">${ICO.chevR}</button>
   </span>`;
 }
 window.muovi = function(entity, id, dir){
@@ -2549,7 +2969,7 @@ window.muovi = function(entity, id, dir){
 function cardPreventivo(p){
   // "Crea progetto" sempre disponibile, qualunque sia lo stato del preventivo
   const azione = p.progettoId && getProgetto(p.progettoId)
-    ? '<span class="linkino">✓ progetto collegato</span>'
+    ? '<span class="linkino">'+ICO.check+'progetto collegato</span>'
     : `<button class="btn mini primary" onclick="creaProgettoDaPreventivo('${p.id}')">${ICO.plus}Crea progetto</button>`;
   // da preventivo accettato si passa direttamente alla fattura, riportando le voci
   const azioneFattura = p.stato==='Accettato'
@@ -2557,17 +2977,17 @@ function cardPreventivo(p){
   const date = [];
   if(p.dataInvio) date.push('inviato '+fmtData(p.dataInvio));
   if(p.validoFino) date.push('valido fino '+fmtData(p.validoFino));
-  return `<div class="kcard" draggable="true" data-id="${p.id}" data-entity="preventivo" data-cerca="${esc(testoCercaKb(p))}">
+  return `<div class="kcard" role="button" tabindex="0" aria-label="${esc('Apri preventivo '+p.numero+': '+p.titolo)}" draggable="true" data-id="${p.id}" data-entity="preventivo" data-cerca="${esc(testoCercaKb(p))}">
     <div class="kcard-top"><span class="num">${esc(p.numero)}</span><span class="kcard-val${p.importo==null?' vuoto':''}">${p.importo==null?'da quotare':eur(p.importo)}</span></div>
     <div class="kcard-title">${esc(p.titolo)}</div>
     <div class="kcard-sub">${esc(nomeCliente(p.clienteId))}</div>
     ${chips(p.servizi)}
     ${date.length?'<div class="kcard-date">'+date.join(' · ')+'</div>':''}
     <div class="kcard-actions">${frecce('preventivo',STATI_PREVENTIVO,p.stato,p.id)}${azione}${azioneFattura}<span class="spacer"></span>
-      <button class="icon" onclick="apriDocumento('preventivo','${p.id}')" title="Documento PDF">${ICO.doc}</button>
+      <button class="icon" onclick="apriDocumento('preventivo','${p.id}')" title="Documento PDF" aria-label="Documento PDF del preventivo ${esc(p.numero)}">${ICO.doc}</button>
       ${bottoneAllegati('preventivo', p)}
-      <button class="icon" onclick="apriFormPreventivo('${p.id}')" title="Modifica">${ICO.pen}</button>
-      <button class="icon" onclick="eliminaPreventivo('${p.id}')" title="Elimina">${ICO.trash}</button>
+      <button class="icon" onclick="apriFormPreventivo('${p.id}')" title="Modifica" aria-label="Modifica preventivo ${esc(p.numero)}">${ICO.pen}</button>
+      <button class="icon" onclick="eliminaPreventivo('${p.id}')" title="Elimina" aria-label="Elimina preventivo ${esc(p.numero)}">${ICO.trash}</button>
     </div>
   </div>`;
 }
@@ -2664,9 +3084,9 @@ function kbToolbar(entity){
   const showNav = ui.kbMode !== 'tutto';
   const navHtml = showNav
     ? `<span style="display:inline-flex;align-items:center;gap:6px">
-         <button class="btn neutro" onclick="kbNav(-1)" aria-label="Periodo precedente" style="min-width:40px">‹</button>
+         <button class="btn neutro solo" onclick="kbNav(-1)" aria-label="Periodo precedente" style="min-width:44px">${ICO.chevL}</button>
          <b style="min-width:120px;text-align:center">${kbLabel(ui.kbMode, ui.kbY, ui.kbM)}</b>
-         <button class="btn neutro" onclick="kbNav(1)" aria-label="Periodo successivo" style="min-width:40px">›</button>
+         <button class="btn neutro solo" onclick="kbNav(1)" aria-label="Periodo successivo" style="min-width:44px">${ICO.chevR}</button>
          <button class="btn" onclick="kbOggi()">Oggi</button>
        </span>`
     : '';
@@ -2678,7 +3098,7 @@ function kbToolbar(entity){
         oninput="cercaBoard('${entity}', this.value)">`
     : '';
   return `<div class="kb-toolbar">
-    <button class="btn" onclick="kbToggleCompact()">${ui.kbCompact ? '▤ Esteso' : '▦ Compatta'}</button>
+    <button class="btn" onclick="kbToggleCompact()">${ICO.layout}${ui.kbCompact ? 'Esteso' : 'Compatta'}</button>
     <select onchange="kbSetMode(this.value)" aria-label="Filtro periodo">${sel}</select>
     ${navHtml}
     ${ricercaHtml}
@@ -2691,7 +3111,7 @@ function kbWrap(kbHtml, conRicerca){
 function vPreventivi(){
   return `
   ${sezioneCantieri()}
-  <div class="sec-head"><h2>Preventivi</h2><button class="btn primary" onclick="apriFormPreventivo()">${ICO.plus}Nuovo</button></div>
+  <div class="sec-head"><h1>Preventivi</h1><button class="btn primary" onclick="apriFormPreventivo()">${ICO.plus}Nuovo</button></div>
   ${kbToolbar('preventivo')}
   ${kbWrap(kanban('preventivo', STATI_PREVENTIVO, kbFiltra(db.preventivi,'preventivo'), 'stato', cardPreventivo), true)}
   `;
@@ -2703,29 +3123,29 @@ function cardProgetto(p){
   if(p.mensile && p.stato!=='Fatto'){
     // progetto ricorrente: fattura del mese corrente
     azione = fatturaDelMese(p, meseKey(new Date()))
-      ? '<span class="linkino">✓ mese fatturato</span>'
+      ? '<span class="linkino">'+ICO.check+'mese fatturato</span>'
       : `<button class="btn mini primary" onclick="creaFatturaMensile('${p.id}')">${ICO.plus}Fattura del mese</button>`;
   } else if(p.stato==='Fatto'){
     azione = db.fatture.some(f=>f.progettoId===p.id)
-      ? '<span class="linkino">✓ fattura collegata</span>'
+      ? '<span class="linkino">'+ICO.check+'fattura collegata</span>'
       : `<button class="btn mini primary" onclick="creaFatturaDaProgetto('${p.id}')">${ICO.plus}Crea fattura</button>`;
   }
   const inRitardo = p.scadenza && p.scadenza < oggi() && p.stato!=='Fatto';
-  return `<div class="kcard" draggable="true" data-id="${p.id}" data-entity="progetto">
-    <div class="kcard-top"><span>${p.mensile?'<span class="chip mensile">↻ Mensile</span>':''}</span><span class="kcard-val${p.valore==null?' vuoto':''}">${p.valore==null?'da definire':eur(p.valore)}${(p.mensile&&p.valore!=null)?'<span style="font-size:11px;color:var(--muted)">/mese</span>':''}</span></div>
+  return `<div class="kcard" role="button" tabindex="0" aria-label="${esc('Apri progetto: '+p.titolo)}" draggable="true" data-id="${p.id}" data-entity="progetto">
+    <div class="kcard-top"><span>${p.mensile?'<span class="chip mensile">'+ICO.refresh+'Mensile</span>':''}</span><span class="kcard-val${p.valore==null?' vuoto':''}">${p.valore==null?'da definire':eur(p.valore)}${(p.mensile&&p.valore!=null)?'<span style="font-size:12px;color:var(--muted)">/mese</span>':''}</span></div>
     <div class="kcard-title" style="margin-top:${p.mensile?'7px':'0'}">${esc(p.titolo)}</div>
     <div class="kcard-sub">${esc(nomeCliente(p.clienteId))}</div>
     ${chips(p.servizi)}
-    ${p.scadenza?'<div class="kcard-date '+(inRitardo?'rossa':'')+'">scadenza '+fmtData(p.scadenza)+(inRitardo?' ⚠':'')+'</div>':''}
+    ${p.scadenza?'<div class="kcard-date '+(inRitardo?'rossa':'')+'">scadenza '+fmtData(p.scadenza)+(inRitardo?' '+ICO.warn+'<span class="sr-only">in ritardo</span>':'')+'</div>':''}
     <div class="kcard-actions">${frecce('progetto',STATI_PROGETTO,p.stato,p.id)}${azione}<span class="spacer"></span>
-      <button class="icon" onclick="apriFormProgetto('${p.id}')" title="Modifica">${ICO.pen}</button>
-      <button class="icon" onclick="eliminaProgetto('${p.id}')" title="Elimina">${ICO.trash}</button>
+      <button class="icon" onclick="apriFormProgetto('${p.id}')" title="Modifica" aria-label="Modifica progetto ${esc(p.titolo)}">${ICO.pen}</button>
+      <button class="icon" onclick="eliminaProgetto('${p.id}')" title="Elimina" aria-label="Elimina progetto ${esc(p.titolo)}">${ICO.trash}</button>
     </div>
   </div>`;
 }
 function vProgetti(){
   return `
-  <div class="sec-head"><h2>Progetti</h2><button class="btn primary" onclick="apriFormProgetto()">${ICO.plus}Nuovo</button></div>
+  <div class="sec-head"><h1>Progetti</h1><button class="btn primary" onclick="apriFormProgetto()">${ICO.plus}Nuovo</button></div>
   ${kbToolbar()}
   ${kbWrap(kanban('progetto', STATI_PROGETTO, kbFiltra(db.progetti,'progetto'), 'stato', cardProgetto))}
   `;
@@ -2737,17 +3157,17 @@ function fatturaScaduta(f){
 }
 function cardFattura(f){
   const acc = accantonare(f);
-  return `<div class="kcard" draggable="true" data-id="${f.id}" data-entity="fattura" data-cerca="${esc(testoCercaKb(f))}">
+  return `<div class="kcard" role="button" tabindex="0" aria-label="${esc('Apri fattura '+f.numero+': '+f.titolo)}" draggable="true" data-id="${f.id}" data-entity="fattura" data-cerca="${esc(testoCercaKb(f))}">
     <div class="kcard-top"><span class="num">${esc(f.numero)}</span><span class="kcard-val${f.totale==null?' vuoto':''}">${f.totale==null?'da definire':eur(f.totale)}</span></div>
     <div class="kcard-title">${esc(f.titolo)}</div>
     <div class="kcard-sub">${esc(nomeCliente(f.clienteId))} · ${esc(f.tipoDoc)}</div>
-    ${f.scadenzaPagamento?'<div class="kcard-date '+(fatturaScaduta(f)?'rossa':'')+'">scad. pagamento '+fmtData(f.scadenzaPagamento)+(fatturaScaduta(f)?' ⚠':'')+'</div>':''}
-    ${acc?'<div class="kcard-date" style="color:var(--accent);font-weight:600">accantona '+eur(acc)+'</div>':''}
+    ${f.scadenzaPagamento?'<div class="kcard-date '+(fatturaScaduta(f)?'rossa':'')+'">scad. pagamento '+fmtData(f.scadenzaPagamento)+(fatturaScaduta(f)?' '+ICO.warn+'<span class="sr-only">scaduta</span>':'')+'</div>':''}
+    ${acc?'<div class="kcard-date" style="color:var(--accent-ink);font-weight:600">accantona '+eur(acc)+'</div>':''}
     <div class="kcard-actions">${frecce('fattura',FLUSSO_FATTURA,f.statoPagamento,f.id)}<span class="spacer"></span>
-      <button class="icon" onclick="apriDocumento('fattura','${f.id}')" title="Documento: PDF e XML">${ICO.doc}</button>
+      <button class="icon" onclick="apriDocumento('fattura','${f.id}')" title="Documento: PDF e XML" aria-label="Documento PDF e XML della fattura ${esc(f.numero)}">${ICO.doc}</button>
       ${bottoneAllegati('fattura', f)}
-      <button class="icon" onclick="apriFormFattura('${f.id}')" title="Modifica">${ICO.pen}</button>
-      <button class="icon" onclick="eliminaFattura('${f.id}')" title="Elimina">${ICO.trash}</button>
+      <button class="icon" onclick="apriFormFattura('${f.id}')" title="Modifica" aria-label="Modifica fattura ${esc(f.numero)}">${ICO.pen}</button>
+      <button class="icon" onclick="eliminaFattura('${f.id}')" title="Elimina" aria-label="Elimina fattura ${esc(f.numero)}">${ICO.trash}</button>
     </div>
   </div>`;
 }
@@ -2765,15 +3185,16 @@ function scadenzarioHTML(soloAperte){
       <td>${esc(nomeCliente(f.clienteId))}</td>
       <td class="euro">${eur(f.totale)}</td>
       <td>${badge(f.statoPagamento)}</td>
-      <td>${fmtData(f.scadenzaPagamento)}${fatturaScaduta(f)?' ⚠':''}</td>
+      <td>${fmtData(f.scadenzaPagamento)}${fatturaScaduta(f)?' '+ICO.warn+'<span class="sr-only">scaduta</span>':''}</td>
       <td>${fmtData(f.dataIncasso)}</td>
       <td class="euro">${accantonare(f)?eur(accantonare(f)):'—'}</td>
-      <td style="white-space:nowrap"><button class="icon" onclick="apriDocumento('fattura','${f.id}')" title="Documento: PDF e XML">${ICO.doc}</button>${bottoneAllegati('fattura', f)}<button class="icon" onclick="apriFormFattura('${f.id}')" title="Modifica">${ICO.pen}</button></td>
+      <td style="white-space:nowrap"><button class="icon" onclick="apriDocumento('fattura','${f.id}')" title="Documento: PDF e XML" aria-label="Documento PDF e XML della fattura ${esc(f.numero)}">${ICO.doc}</button>${bottoneAllegati('fattura', f)}<button class="icon" onclick="apriFormFattura('${f.id}')" title="Modifica" aria-label="Modifica fattura ${esc(f.numero)}">${ICO.pen}</button></td>
     </tr>`).join('');
   return `
   <div class="sec-head"><h2>${soloAperte?'Scadenzario — da incassare':'Scadenzario fatture'}</h2><span class="sub">per scadenza di pagamento</span>
     ${soloAperte ? '' : '<button class="btn" onclick="esportaScadenzarioCSV()">Esporta CSV</button>'}</div>
-  <div class="twrap"><table>
+  <p class="scroll-hint">Scorri la tabella di lato per vedere tutte le colonne.</p>
+  <div class="twrap scroll-x" role="region" tabindex="0" aria-label="Scadenzario: scorri di lato per le altre colonne"><table>
     <thead><tr><th>N°</th><th>Titolo</th><th>Cliente</th><th>Totale</th><th>Stato</th><th>Scad. pagamento</th><th>Incasso</th><th>Da accantonare</th><th></th></tr></thead>
     <tbody>${righe}</tbody>
   </table></div>`;
@@ -2825,7 +3246,7 @@ window.esportaScadenzarioCSV = function(){
 };
 function vFatture(){
   return `
-  <div class="sec-head"><h2>Fatture</h2>
+  <div class="sec-head"><h1>Fatture</h1>
     <span class="sub"><button class="linkino-btn" onclick="apriImpostazioniSdI()">Fatturazione elettronica: invio n. ${prog5(db.counters.xml||0)}</button></span>
     <button class="btn primary" onclick="apriFormFattura()">${ICO.plus}Nuova</button></div>
   ${kbToolbar('fattura')}
@@ -2865,7 +3286,7 @@ function kanban(entity, stati, records, campo, cardFn){
     return `<div class="kb-col ${cls}${st===attivo?'':' nascosta'}" data-entity="${entity}" data-stato="${esc(st)}">
       <div class="kb-head"><span class="kb-title">${esc(st)}</span><span class="kb-count">${recs.length}</span></div>
       <div class="kb-cards">${recs.map(cardFn).join('')
-        || '<div class="kb-empty">Nessuno qui.<br>Spostane uno con le frecce ‹ ›</div>'}</div>
+        || '<div class="kb-empty">Nessuno qui.<br>Spostane uno con le frecce di spostamento</div>'}</div>
     </div>`;
   }).join('');
   return schede + '<div class="kb" style="--kb-n:'+stati.length+'">' + colonne + '</div>';
@@ -2921,17 +3342,132 @@ window.spostaStato = spostaStato;
 /* ============================================================
    FORM / MODALI (sheet su mobile)
    ============================================================ */
+/* ---------- accessibilità dei modali ----------
+   Ogni modale è un dialogo vero: role=dialog + aria-modal + titolo collegato,
+   il focus entra nel primo campo, il resto della pagina è inerte (è la
+   trappola del focus: Tab non esce), Esc chiude e il focus torna all'elemento
+   che l'aveva aperto. Chi tocca fuori con dei dati digitati deve confermare. */
+let _focusPrima = null, _focusPrimaDoc = null, _idCampo = 0;
+function aggiornaInert(){
+  const modaleAperto = $('#modal').classList.contains('open');
+  const docAperto = document.body.classList.contains('doc-aperto');
+  ['#app','header','#tabbar'].forEach(s=>{ const e=document.querySelector(s); if(e) e.inert = modaleAperto || docAperto; });
+  $('#modal').inert = docAperto;
+}
+/* Collega ogni <label> al suo campo senza riscrivere i form: dopo l'inserimento
+   si dà un id al campo e un for alla label. Le label che titolano un gruppo
+   (caselle, righe voce) diventano il nome del gruppo. */
+function associaLabel(root){
+  root.querySelectorAll('label').forEach(l=>{
+    if(l.htmlFor || l.querySelector('input,select,textarea')) return;
+    if(!l.textContent.replace(/\u00a0/g,' ').trim()){ l.setAttribute('aria-hidden','true'); return; }   // label vuote: solo spaziatura
+    const gruppo = l.nextElementSibling;
+    if(gruppo && gruppo.matches('.chkgrid,.voci')){
+      if(!l.id) l.id = 'lbl'+(++_idCampo);
+      gruppo.setAttribute('role','group'); gruppo.setAttribute('aria-labelledby', l.id);
+      return;
+    }
+    const c = l.parentElement.querySelector('input:not([type=hidden]):not([hidden]),select,textarea');
+    if(!c || c.getAttribute('aria-label')) return;
+    if(!c.id) c.id = 'cmp'+(++_idCampo)+'_'+(c.name||'campo');
+    l.htmlFor = c.id;
+  });
+}
+/* ---------- validazione con l'errore accanto al campo ----------
+   Niente alert(): il messaggio compare sotto il campo sbagliato, è letto dallo
+   screen reader (role=alert + aria-describedby), il campo si evidenzia e il
+   focus ci va. Sparisce da solo appena si corregge il valore. Mai un ridisegno
+   durante input: si toglie solo il messaggio. */
+const IMPORTO_MAX = 9999999.99;     // tetto ragionevole per un importo: oltre è quasi certamente un refuso
+const DATA_MIN = '2000-01-01', DATA_MAX = '2100-12-31';
+function togliErrori(form){
+  form.querySelectorAll('.err-campo').forEach(e=>e.remove());
+  form.querySelectorAll('[aria-invalid]').forEach(e=>{ e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); });
+}
+function erroreCampo(campo, msg){
+  const e = document.createElement('span');
+  e.className = 'err-campo'; e.id = 'err'+(++_idCampo); e.setAttribute('role','alert'); e.textContent = msg;
+  campo.setAttribute('aria-invalid','true'); campo.setAttribute('aria-describedby', e.id);
+  const dopo = campo.closest('.voce') || campo;      // nella riga voce l'errore va sotto la riga, non dentro la griglia
+  dopo.insertAdjacentElement('afterend', e);
+  const togli = ()=>{ e.remove(); campo.removeAttribute('aria-invalid'); campo.removeAttribute('aria-describedby'); };
+  campo.addEventListener('input', togli, {once:true}); campo.addEventListener('change', togli, {once:true});
+}
+/* opt.date: [[campoPrima, campoDopo, messaggio]]; opt.importi: nomi dei campi importo; opt.positivi: importi che devono essere > 0.
+   Controlla sempre l'anno di tutte le date (2000–2100) e il tetto di tutte le righe voce. */
+function controllaForm(form, opt){
+  opt = opt || {};
+  togliErrori(form);
+  const errori = [], segnala = (campo, msg)=>{ if(campo && !errori.some(x=>x[0]===campo)) errori.push([campo,msg]); };
+  form.querySelectorAll('input[type=date]').forEach(i=>{
+    if(i.value && (i.value < DATA_MIN || i.value > DATA_MAX)) segnala(i, 'Controlla l\'anno: la data deve essere tra il 2000 e il 2100.');
+  });
+  (opt.date||[]).forEach(([a,b,msg])=>{
+    const x = form.elements[a], y = form.elements[b];
+    if(x && y && x.value && y.value && y.value < x.value) segnala(y, msg);
+  });
+  const alto = 'Importo troppo alto: il massimo è '+numIT(IMPORTO_MAX,2)+' €. Controlla le cifre.';
+  const campiImporto = (opt.importi||[]).map(n=>form.elements[n]).concat([...form.querySelectorAll('.v-imp')]);
+  campiImporto.forEach(i=>{ if(i && i.value!=='' && Math.abs(parseFloat(i.value)) > IMPORTO_MAX) segnala(i, alto); });
+  (opt.positivi||[]).forEach(n=>{ const i = form.elements[n]; if(i && !(parseFloat(i.value) > 0)) segnala(i, 'Inserisci un importo maggiore di zero.'); });
+  errori.forEach(([c,m])=>erroreCampo(c,m));
+  if(errori.length){ errori[0][0].focus(); errori[0][0].scrollIntoView({block:'center'}); return false; }
+  return true;
+}
 function apriModal(html){
-  const m=$('#modal'); m.innerHTML='<div class="modal-box"><div class="handle"></div>'+html+'</div>'; m.classList.add('open');
+  const m=$('#modal');
+  if(!m.classList.contains('open')) _focusPrima = document.activeElement;
+  m.innerHTML='<div class="modal-box" role="dialog" aria-modal="true" tabindex="-1"><div class="handle" aria-hidden="true"></div>'+html+'</div>';
+  const box = m.firstElementChild, h = box.querySelector('h3');
+  if(h){ h.id='modalTit'; box.setAttribute('aria-labelledby','modalTit'); } else box.setAttribute('aria-label','Finestra');
+  associaLabel(box);
+  delete m.dataset.sporco;
+  m.classList.add('open');
+  aggiornaInert();
+  (box.querySelector('input:not([type=hidden]):not([type=file]),select,textarea')||box).focus({preventScroll:true});
 }
 function chiudiModal(){
-  const m=$('#modal'); m.classList.remove('open'); m.innerHTML='';
+  const m=$('#modal'); m.classList.remove('open'); m.innerHTML=''; delete m.dataset.sporco;
+  aggiornaInert();
+  // il focus torna a chi ha aperto il modale; se quel pulsante è sparito (la vista è stata ridisegnata) va al titolo
+  const f = _focusPrima; _focusPrima = null;
+  if(!document.body.classList.contains('bloccato')){
+    if(f && f.isConnected && typeof f.focus==='function') f.focus({preventScroll:true});
+    else { const t=document.querySelector('#app h1'); if(t){ t.tabIndex=-1; t.focus({preventScroll:true}); } }
+  }
   // se il form generato da un cantiere viene abbandonato, il cantiere non va
   // collegato a niente: il segnaposto muore con il modale
   ui.cantiereDaCollegare = null;
 }
 window.chiudiModal = chiudiModal;
-$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') chiudiModal(); });
+/* Chiusura "accidentale" (tocco fuori, Esc): se si è scritto qualcosa, si chiede. */
+function chiediChiusuraModal(){
+  const m=$('#modal');
+  if(m.dataset.sporco==='1' && !confirm('Chiudere senza salvare? Quello che hai scritto andrà perso.')) return;
+  chiudiModal();
+}
+$('#modal').addEventListener('input', ()=>{ $('#modal').dataset.sporco='1'; });
+$('#modal').addEventListener('change', ()=>{ $('#modal').dataset.sporco='1'; });
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') chiediChiusuraModal(); });
+const _FOCUSABILI = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+document.addEventListener('keydown', e=>{
+  const docAperto = document.body.classList.contains('doc-aperto');
+  const modale = $('#modal'), modaleAperto = modale.classList.contains('open');
+  if(e.key==='Escape'){
+    if(docAperto){ chiudiDocumento(); e.preventDefault(); }
+    else if(modaleAperto){ chiediChiusuraModal(); e.preventDefault(); }
+    return;
+  }
+  if(e.key==='Tab' && (modaleAperto || docAperto) && !document.body.classList.contains('bloccato')){
+    const radice = docAperto ? $('#docOverlay') : modale;
+    const lista = [...radice.querySelectorAll(_FOCUSABILI)].filter(x=>x.offsetParent!==null);
+    if(!lista.length) return;
+    const primo = lista[0], ultimo = lista[lista.length-1];
+    if(!radice.contains(document.activeElement)){ e.preventDefault(); primo.focus(); }
+    else if(e.shiftKey && (document.activeElement===primo || document.activeElement===radice.firstElementChild)){ e.preventDefault(); ultimo.focus(); }
+    else if(!e.shiftKey && document.activeElement===ultimo){ e.preventDefault(); primo.focus(); }
+  }
+});
 
 function opzioni(arr, sel){ return arr.map(v=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(v)}</option>`).join(''); }
 function opzioniClienti(sel){
@@ -2962,10 +3498,10 @@ window.filtraProgetti = function(sel){
 function rigaVoceHTML(v, dettaglio){
   v = v || {};
   return `<div class="voce">
-    <input type="text" class="v-desc" placeholder="Descrizione" value="${esc(v.descrizione)}">
-    ${dettaglio ? `<input type="text" class="v-det" placeholder="es. 3h × € 20,00" value="${esc(v.dettaglio)}">` : ''}
-    <input type="number" class="v-imp" step="0.01" inputmode="decimal" placeholder="€" value="${v.importo!=null?v.importo:''}">
-    <button type="button" class="icon danger" onclick="rimuoviVoce(this)" title="Rimuovi voce">${ICO.trash}</button>
+    <input type="text" class="v-desc" placeholder="Descrizione" aria-label="Descrizione della voce" value="${esc(v.descrizione)}">
+    ${dettaglio ? `<input type="text" class="v-det" placeholder="es. 3h × € 20,00" aria-label="Dettaglio della voce (ore per tariffa)" value="${esc(v.dettaglio)}">` : ''}
+    <input type="number" class="v-imp" step="0.01" inputmode="decimal" placeholder="€" aria-label="Importo della voce in euro" value="${v.importo!=null?v.importo:''}">
+    <button type="button" class="icon danger" onclick="rimuoviVoce(this)" title="Rimuovi voce" aria-label="Rimuovi voce">${ICO.trash}</button>
   </div>`;
 }
 function boxVoci(voci, opt){
@@ -3052,7 +3588,7 @@ window.apriFormCliente = function(id){
     <div><label>Foto / logo</label>
       <button type="button" class="btn" style="width:100%" onclick="document.getElementById('fotoCliente').click()">Scegli immagine</button>
       <input type="file" id="fotoCliente" accept="image/*" hidden onchange="selezionaFoto(this)">
-      <img id="fotoPreview" class="foto-preview" src="${esc(c.foto||'')}" style="${c.foto?'display:block':''}">
+      <img id="fotoPreview" class="foto-preview" alt="Anteprima della foto del cliente" src="${esc(c.foto||'')}" style="${c.foto?'display:block':''}">
       ${c.foto?'<div class="nota-campo"><button type="button" class="btn mini danger" style="margin-top:6px" onclick="rimuoviFoto()">Rimuovi foto</button></div>':''}
     </div>
     <div class="full sep-frm">Dati per fattura e file XML
@@ -3078,12 +3614,12 @@ window.selezionaFoto = function(input){
   // Stesso formato che migraDati() accetta: un formato diverso (gif/svg, permesso
   // da accept="image/*") sembrerebbe salvato oggi ma sparirebbe al prossimo avvio.
   if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
-    alert('Formato non supportato: scegli un\'immagine PNG, JPEG o WEBP.'); return;
+    toast('Formato non supportato: scegli un\'immagine PNG, JPEG o WEBP.'); return;
   }
   // limite prima di leggerlo: un file enorme verrebbe caricato tutto in memoria (su iPhone l'app può chiudersi)
-  if(file.size > 15*1024*1024){ alert('Immagine troppo pesante (oltre 15 MB): scegline una più leggera.'); return; }
+  if(file.size > 15*1024*1024){ toast('Immagine troppo pesante (oltre 15 MB): scegline una più leggera.'); return; }
   const rd = new FileReader();
-  rd.onerror = ()=>{ alert('Non riesco a leggere questo file. Riprova o scegline un altro.'); };
+  rd.onerror = ()=>{ toast('Non riesco a leggere questo file. Riprova o scegline un altro.'); };
   rd.onload = ()=>{
     const img = new Image();
     img.onload = ()=>{
@@ -3095,7 +3631,7 @@ window.selezionaFoto = function(input){
         ctx.drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, s, s);
         window._fotoTemp = cv.toDataURL('image/jpeg', 0.78);
       }catch(e){
-        if(String(rd.result).length > 300000){ alert('Immagine troppo grande: scegline una più piccola.'); return; }
+        if(String(rd.result).length > 300000){ toast('Immagine troppo grande: scegline una più piccola.'); return; }
         window._fotoTemp = rd.result;
       }
       const prev = document.getElementById('fotoPreview');
@@ -3143,6 +3679,7 @@ window.eliminaCliente = function(id){
   db.preventivi.forEach(p=>{ if(p.clienteId===id) p.clienteId=null; });
   db.progetti.forEach(p=>{ if(p.clienteId===id) p.clienteId=null; });
   db.fatture.forEach(f=>{ if(f.clienteId===id) f.clienteId=null; });
+  db.cantieri.forEach(c=>{ if(c.clienteId===id) c.clienteId=null; });
   salva(); toast('Cliente eliminato'); vai('clienti');
 };
 
@@ -3185,6 +3722,7 @@ window.apriFormPreventivo = function(id, preset){
 window.salvaPreventivo = function(ev){
   ev.preventDefault();
   const f=ev.target, v=n=>f.elements[n].value.trim();
+  if(!controllaForm(f, {date:[['dataInvio','validoFino','"Valido fino" non può essere prima della data di invio.']], importi:['importo']})) return;
   const id=v('_id');
   const servizi=[...f.querySelectorAll('input[name=servizi]:checked')].map(i=>i.value);
   const imp=f.elements.importo.value;
@@ -3229,7 +3767,7 @@ window.apriFormProgetto = function(id, preset){
     <div><label>Data inizio</label><input type="date" name="dataInizio" value="${esc(p.dataInizio)}"></div>
     <div><label>Scadenza</label><input type="date" name="scadenza" value="${esc(p.scadenza)}"></div>
     <div><label>Valore (€)</label><input type="number" name="valore" step="0.01" min="0" inputmode="decimal" value="${p.valore!=null?p.valore:''}"></div>
-    <div><label>&nbsp;</label><label class="chk"><input type="checkbox" name="mensile" ${p.mensile?'checked':''}> ↻ Ricorrente mensile</label>
+    <div><label>&nbsp;</label><label class="chk"><input type="checkbox" name="mensile" ${p.mensile?'checked':''}> ${ICO.refresh}Ricorrente mensile</label>
       <div class="nota-campo">Il valore diventa il canone mensile: a fine mese ti ricorda di fatturarlo con un tocco.</div></div>
     <div class="full"><label>Tipo servizio</label>${boxServizi(p.servizi)}</div>
     <div class="full"><label>Note</label><textarea name="note">${esc(p.note)}</textarea></div>
@@ -3239,6 +3777,7 @@ window.apriFormProgetto = function(id, preset){
 window.salvaProgetto = function(ev){
   ev.preventDefault();
   const f=ev.target, v=n=>f.elements[n].value.trim();
+  if(!controllaForm(f, {date:[['dataInizio','scadenza','La scadenza non può essere prima della data di inizio.']], importi:['valore']})) return;
   const id=v('_id');
   const servizi=[...f.querySelectorAll('input[name=servizi]:checked')].map(i=>i.value);
   const val=f.elements.valore.value;
@@ -3258,6 +3797,7 @@ window.eliminaProgetto = function(id){
   db.progetti = db.progetti.filter(x=>x.id!==id);
   db.preventivi.forEach(pr=>{ if(pr.progettoId===id) pr.progettoId=null; });
   db.fatture.forEach(ft=>{ if(ft.progettoId===id) ft.progettoId=null; });
+  db.cantieri.forEach(c=>{ if(c.progettoId===id) c.progettoId=null; });
   salva(); toast('Progetto eliminato'); render();
 };
 
@@ -3308,11 +3848,19 @@ window.aggiornaHintFattura = function(form){
   const tot = parseFloat(form.elements.totale.value)||0;
   const pagata = form.elements.statoPagamento.value==='Pagata';
   const hintA = form.querySelector('.hint-acc');
-  if(hintA) hintA.textContent = 'Da accantonare per le tasse: ' + eur(pagata ? arrot(tot*(db.aliquotaAccantonamento!=null ? db.aliquotaAccantonamento : ALIQUOTA_ACC)) : 0) + (pagata?'':' (si calcola quando la fattura è Pagata)');
+  if(hintA){
+    hintA.textContent = 'Da accantonare per le tasse: ' + eur(pagata ? arrot(tot*(db.aliquotaAccantonamento!=null ? db.aliquotaAccantonamento : ALIQUOTA_ACC)) : 0) + (pagata?'':' (si calcola quando la fattura è Pagata)');
+    // avviso NON bloccante (nessun vincolo, scelta del 14/12): ma meglio saperlo prima dell'XML
+    const sommaVoci = totaleVoci(leggiVoci(form.querySelector('.voci[data-ruolo="voci"]')));
+    const imponibile = parseFloat(form.elements.imponibile.value);
+    if(sommaVoci && isFinite(imponibile) && arrot(imponibile)!==sommaVoci)
+      hintA.textContent += ' · Attenzione: l\'imponibile è diverso dalla somma delle voci ('+eur(sommaVoci)+'): il file XML verrebbe bloccato.';
+  }
 };
 window.salvaFattura = function(ev){
   ev.preventDefault();
   const f=ev.target, v=n=>f.elements[n].value.trim();
+  if(!controllaForm(f, {date:[['dataEmissione','scadenzaPagamento','La scadenza di pagamento non può essere prima dell\'emissione.'],['dataEmissione','dataIncasso','La data di incasso non può essere prima dell\'emissione.']], importi:['imponibile','totale']})) return;
   const id=v('_id');
   const imp=f.elements.imponibile.value, tot=f.elements.totale.value;
   const voci = leggiVoci(f.querySelector('.voci[data-ruolo="voci"]'));
@@ -3325,8 +3873,10 @@ window.salvaFattura = function(ev){
     // numero suggerito potrebbe non essere più libero.
     numero = prossimoNumeroFattura(annoDaData(dataEmissione));
   }
-  if(db.fatture.some(x=>x.numero===numero && x.id!==id)){
-    alert('Il numero "'+numero+'" è già usato da un\'altra fattura. Scegline uno diverso.');
+  const chiaveNum = s => String(s||'').trim().replace(/^0+(?=\d)/,'');   // "001-2026" = "1-2026"
+  if(db.fatture.some(x=>chiaveNum(x.numero)===chiaveNum(numero) && x.id!==id)){
+    erroreCampo(f.elements.numero, 'Il numero "'+numero+'" è già usato da un\'altra fattura. Scegline uno diverso.');
+    f.elements.numero.focus();
     return;
   }
   const conflitto = fatturaFuoriOrdine(numero, dataEmissione, id);
@@ -3341,7 +3891,13 @@ window.salvaFattura = function(ev){
     statoPagamento:v('statoPagamento'), metodo:v('metodo'),
     dataEmissione, scadenzaPagamento:v('scadenzaPagamento'), dataIncasso:v('dataIncasso'), note:v('note')};
   if(!dati.voci.length) dati.voci = [{descrizione:dati.titolo, dettaglio:'', importo:dati.imponibile!=null?dati.imponibile:dati.totale}];
+  // come spostaStato: una fattura emessa o pagata ha sempre una data di emissione
+  if(dati.statoPagamento!=='Da emettere' && !dati.dataEmissione) dati.dataEmissione=oggi();
   if(dati.statoPagamento==='Pagata' && !dati.dataIncasso) dati.dataIncasso=oggi();
+  if(dati.imponibile!=null && dati.totale!=null){
+    const att = calcolaFattura(Object.assign({}, dati, {totale:null})).totale;
+    if(arrot(dati.totale)!==att && !confirm('Il totale ('+eur(dati.totale)+') non corrisponde a imponibile'+(dati.rivalsaBollo?' + bollo in rivalsa':'')+' ('+eur(att)+'). Le tasse usano l\'imponibile, il PDF e le schede il totale. Salvare comunque?')) return;
+  }
   if(id){
     const rec = db.fatture.find(x=>x.id===id);
     if(!rec){ alert('Questa fattura non esiste più (probabilmente modificata da un altro dispositivo). Chiudi e ricontrolla.'); return; }
@@ -3358,10 +3914,12 @@ window.eliminaFattura = function(id){
   const f=db.fatture.find(x=>x.id===id); if(!f) return;
   const n=(f.allegati||[]).length;
   if(!confirm('Eliminare la fattura '+f.numero+'?'
+    + (f.statoPagamento!=='Da emettere' || f.xmlProgressivo ? '\n\n⚠ È una fattura già emessa: di norma si storna con una nota di credito. Se la elimini, il numero '+f.numero+' potrebbe essere riassegnato.' : '')
     + (n ? '\n\n'+plurale(n,'file allegato verrà cancellato','file allegati verranno cancellati')+' dal cloud.' : '')
     + (allegatiNonEliminabili(f) ? '\n\n⚠ Non sei connesso al cloud: i file allegati resteranno lì senza più niente che li colleghi a questa fattura.' : ''))) return;
   rimuoviAllegatiDi(f);
   db.fatture = db.fatture.filter(x=>x.id!==id);
+  db.cantieri.forEach(c=>{ if(c.generato && c.generato.id===id) c.generato=null; });
   salva(); toast('Fattura eliminata'); render();
 };
 
@@ -3471,27 +4029,28 @@ function rigaCantiere(c, v){
   else { const d = dettaglioVoce(v); if(d) meta.push(esc(d)); }
   if(v.data) meta.push(esc(fmtData(v.data)));
   return `<div class="cv-riga${v.inclusa?'':' spenta'}">
-    <button class="cv-main" onclick="apriFormVoceCantiere('${c.id}','${v.id}')" ${chiuso?'disabled':''} title="Modifica la voce">
+    <button class="cv-main" onclick="apriFormVoceCantiere('${c.id}','${v.id}')" ${chiuso?'disabled':''} title="Modifica la voce" aria-label="Modifica la voce ${esc(v.descrizione||'senza descrizione')}">
       <span class="cv-desc">${esc(v.descrizione || 'Voce senza descrizione')}</span>
       ${meta.length?`<span class="cv-meta">${meta.join(' · ')}</span>`:''}
     </button>
     ${chiuso ? '' : `<span class="step">
-      <button onclick="cambiaQta('${c.id}','${v.id}',-1)" aria-label="Diminuisci la quantità">−</button>
-      <input type="number" step="0.5" min="0" inputmode="decimal" value="${esc(String(v.qta))}" onchange="impostaQta('${c.id}','${v.id}',this.value)" aria-label="Quantità">
-      <button onclick="cambiaQta('${c.id}','${v.id}',1)" aria-label="Aumenta la quantità">+</button>
+      <button onclick="cambiaQta('${c.id}','${v.id}',-1)" aria-label="Diminuisci la quantità di ${esc(v.descrizione||'questa voce')}">${ICO.minus}</button>
+      <input type="number" step="0.5" min="0" inputmode="decimal" value="${esc(String(v.qta))}" onchange="impostaQta('${c.id}','${v.id}',this.value)" aria-label="Quantità di ${esc(v.descrizione||'questa voce')}">
+      <button onclick="cambiaQta('${c.id}','${v.id}',1)" aria-label="Aumenta la quantità di ${esc(v.descrizione||'questa voce')}">${ICO.plus}</button>
     </span>`}
     <span class="cv-imp">${eur(importoVoce(v))}</span>
     <span class="cv-az">
       <button class="tgl ${v.inclusa?'on':'off'}" onclick="toggleVoceCantiere('${c.id}','${v.id}')" ${chiuso?'disabled':''}
-        title="${v.inclusa?'Escludi dal totale (la voce resta qui)':'Rimetti nel totale'}">${v.inclusa?'✓ inclusa':'✗ esclusa'}</button>
-      ${chiuso ? '' : `<button class="icon danger" onclick="rimuoviVoceCantiere('${c.id}','${v.id}')" title="Rimuovi la voce">${ICO.trash}</button>`}
+        aria-pressed="${v.inclusa?'true':'false'}" aria-label="${esc((v.descrizione||'Voce')+': '+(v.inclusa?'inclusa nel totale':'esclusa dal totale'))}"
+        title="${v.inclusa?'Escludi dal totale (la voce resta qui)':'Rimetti nel totale'}">${v.inclusa?ICO.check+'inclusa':ICO.x+'esclusa'}</button>
+      ${chiuso ? '' : `<button class="icon danger" onclick="rimuoviVoceCantiere('${c.id}','${v.id}')" title="Rimuovi la voce" aria-label="Rimuovi la voce ${esc(v.descrizione||'senza descrizione')}">${ICO.trash}</button>`}
     </span>
   </div>`;
 }
 function vCantiere(){
   const c = getCantiere(ui.cantiereId);
   if(!c){
-    return `<div class="sec-head"><h2>Cantiere</h2><button class="btn" onclick="vai('preventivi')">‹ Torna ai preventivi</button></div>
+    return `<div class="sec-head"><h1>Cantiere</h1><button class="btn" onclick="vai('preventivi')">${ICO.chevL}Torna ai preventivi</button></div>
       <div class="vuoto">Questo cantiere non esiste più: forse è stato eliminato da un altro dispositivo.</div>`;
   }
   const n = contiCantiere(c);
@@ -3511,7 +4070,7 @@ function vCantiere(){
     const rec = c.generato.tipo==='preventivo'
       ? db.preventivi.find(p=>p.id===c.generato.id)
       : db.fatture.find(f=>f.id===c.generato.id);
-    if(rec) fatto = `<div class="cant-fatto">✓ Versato ${c.generato.tipo==='preventivo'?'nel preventivo':'nella fattura'} ${esc(rec.numero||'')}
+    if(rec) fatto = `<div class="cant-fatto">${ICO.check}Versato ${c.generato.tipo==='preventivo'?'nel preventivo':'nella fattura'} ${esc(rec.numero||'')}
       <button class="btn mini" onclick="vai('${c.generato.tipo==='preventivo'?'preventivi':'fatture'}')">Vai al documento</button></div>`;
   }
 
@@ -3549,9 +4108,9 @@ function vCantiere(){
     : `<div class="vuoto">Ancora nessuna voce. Tocca una voce del listino qui sopra, oppure "Voce libera".</div>`;
 
   return `
-  <div class="sec-head"><button class="btn" onclick="vai('preventivi')">‹ Cantieri</button></div>
+  <div class="sec-head"><button class="btn" onclick="vai('preventivi')">${ICO.chevL}Cantieri</button></div>
   <div class="cant-hero${chiuso?' chiuso':''}">
-    <div class="cant-hero-top"><h2>${esc(c.nome)}</h2>${chiuso?'<span class="badge g">Archiviato</span>':''}</div>
+    <div class="cant-hero-top"><h1>${esc(c.nome)}</h1>${chiuso?'<span class="badge g">Archiviato</span>':''}</div>
     <div class="cant-sotto">${sotto.join(' · ')}</div>
     <div class="cant-lbl">Totale del cantiere</div>
     <div class="cant-tot">${eur(n.totale)}</div>
@@ -3699,6 +4258,7 @@ window.impostaQta = function(cantiereId, voceId, valore){
   const v = (c.voci||[]).find(x=>x.id===voceId); if(!v) return;
   const q = parseFloat(valore);
   const nuova = (isFinite(q) && q > 0) ? arrot(q) : 1;
+  if(!(isFinite(q) && q > 0)) toast('Quantità non valida: ripristinata a 1');
   // niente ridisegno se il valore non è cambiato: altrimenti il semplice
   // passaggio di fuoco sul campo farebbe sparire il bottone appena premuto
   if(nuova === v.qta) return;
@@ -3713,7 +4273,8 @@ window.toggleVoceCantiere = function(cantiereId, voceId){
 };
 window.rimuoviVoceCantiere = function(cantiereId, voceId){
   const c = getCantiere(cantiereId); if(!c || c.stato==='Chiuso') return;
-  if(!(c.voci||[]).some(x=>x.id===voceId)) return;
+  const voce = (c.voci||[]).find(x=>x.id===voceId); if(!voce) return;
+  if(!confirm('Togliere "'+(voce.descrizione||'questa voce')+'" dal cantiere?\n\nLa voce sparisce dal conteggio. Per tenerla come ipotesi, escludila dal totale invece di toglierla.')) return;
   c.voci = c.voci.filter(x=>x.id!==voceId); c.aggiornato = oggi();
   salva(); aggiornaCantiere();
 };
@@ -3790,8 +4351,8 @@ function rigaListino(l){
   return `<div class="mini-item">
     <span class="tt">${esc(l.descrizione)}<span class="nota-campo" style="display:block">${esc(meta.join(' · '))}</span></span>
     <span class="euro">${l.prezzo!=null?eur(l.prezzo):'da quotare'}</span>
-    <button class="icon" onclick="apriFormListino('${l.id}')" title="Modifica">${ICO.pen}</button>
-    <button class="icon danger" onclick="eliminaVoceListino('${l.id}')" title="Elimina">${ICO.trash}</button>
+    <button class="icon" onclick="apriFormListino('${l.id}')" title="Modifica" aria-label="Modifica ${esc(l.descrizione)}">${ICO.pen}</button>
+    <button class="icon danger" onclick="eliminaVoceListino('${l.id}')" title="Elimina" aria-label="Elimina ${esc(l.descrizione)} dal listino">${ICO.trash}</button>
   </div>`;
 }
 window.apriListino = function(){
@@ -3860,10 +4421,10 @@ window.eliminaVoceListino = function(id){
    ============================================================ */
 
 function eurDoc(n){
-  if(n == null || n === '' || isNaN(n)) return '—';
+  if(n == null || n === '' || !isFinite(n) || Math.abs(n) >= 1e15) return '—';
   return '€ ' + numIT(parseFloat(n), 2);
 }
-function num2(n){ return (Math.round((parseFloat(n)||0)*100)/100).toFixed(2); }   // formato XML: 125.00
+function num2(n){ return arrot(parseFloat(n)||0).toFixed(2); }   // formato XML: 125.00
 function prog5(n){ return String(n||0).padStart(5,'0'); }
 function indirizzoCliente(c){
   const r1 = [c.via, c.civico].filter(Boolean).join(' ');
@@ -4007,7 +4568,7 @@ function docPreventivoHTML(p){
 
   const rigaVoce = v=>`<tr>
       <td>${esc(v.descrizione)}${v.dettaglio?' <span class="d-det">('+esc(v.dettaglio)+')</span>':''}</td>
-      <td class="d-imp">${v.importo!=null && v.importo>0 ? eurDoc(v.importo) : '—'}</td></tr>`;
+      <td class="d-imp">${v.importo!=null && v.importo!==0 ? eurDoc(v.importo) : '—'}</td></tr>`;
 
   return `<div class="doc doc-preventivo">
     <div class="d-hdr">
@@ -4106,7 +4667,7 @@ function verificaDatiXML(f){
   else if(!/\d/.test(f.numero)) err.push('Il numero della fattura deve contenere almeno una cifra: il SdI scarta un numero fatto solo di lettere.');
   else if(f.numero.length > 20) err.push('Il numero della fattura supera i 20 caratteri consentiti dal tracciato.');
   if(!f.dataEmissione) err.push('Manca la data di emissione.');
-  else if(!/^\d{4}-\d{2}-\d{2}$/.test(f.dataEmissione)) err.push('La data di emissione non è in un formato valido.');
+  else if(!dataIsoValida(f.dataEmissione)) err.push('La data di emissione non è una data valida.');
   else if(f.dataEmissione > oggi()) err.push('La data della fattura è nel futuro: il SdI la scarta (errore 00403). Usa la data di oggi o una passata.');
   if((f.natura||'N2.2')==='N2.1') err.push('Natura N2.1 (cliente estero): questo gestionale genera l\'XML solo con indirizzo italiano (CAP 5 cifre, provincia IT). Non generarlo per un cliente estero senza prima far verificare al commercialista come compilare Nazione e CodiceDestinatario.');
   const t = calcolaFattura(f);
@@ -4192,7 +4753,7 @@ function costruisciXML(f, progressivo){
 
   // Il wizard del portale pretende DataRiferimentoTerminiPagamento (lo schema XSD no):
   // si scrive la data fattura e, se c'è la scadenza, i giorni che passano fino a lì.
-  const scadOk = /^\d{4}-\d{2}-\d{2}$/.test(f.scadenzaPagamento||'');
+  const scadOk = dataIsoValida(f.scadenzaPagamento);
   const giorniTermini = scadOk ? Math.round((Date.parse(f.scadenzaPagamento) - Date.parse(f.dataEmissione)) / 86400000) : -1;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -4418,7 +4979,11 @@ function apriDocumento(tipo, id){
     ${avviso}
     <div class="doc-scroll">${corpo}</div>`;
   ov.classList.add('open');
+  if(!document.body.classList.contains('doc-aperto')) _focusPrimaDoc = document.activeElement;
   document.body.classList.add('doc-aperto');
+  ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Anteprima documento');
+  aggiornaInert();
+  const bc = ov.querySelector('.doc-bar .btn'); if(bc) bc.focus({preventScroll:true});
   adattaFoglio();
 }
 window.apriDocumento = apriDocumento;
@@ -4440,6 +5005,9 @@ window.chiudiDocumento = function(){
   const ov = document.getElementById('docOverlay');
   if(ov){ ov.classList.remove('open'); ov.innerHTML=''; }
   document.body.classList.remove('doc-aperto');
+  aggiornaInert();
+  const f = _focusPrimaDoc; _focusPrimaDoc = null;
+  if(f && f.isConnected && typeof f.focus==='function') f.focus({preventScroll:true});
 };
 window.stampaDocumento = function(){
   try { window.print(); }
@@ -4467,15 +5035,23 @@ window.apriBackupSheet = function(){
 $('#btnBackup').addEventListener('click', ()=>apriBackupSheet());
 $('#importFile').addEventListener('change', e=>{
   const file = e.target.files[0]; if(!file) return;
+  if(file.size > 10*1024*1024){ alert('Il file è troppo grande per essere un backup di questo gestionale.'); e.target.value=''; return; }
   const r = new FileReader();
   r.onerror = ()=>{ alert('Non riesco a leggere questo file. Riprova o scegline un altro.'); };
   r.onload = ()=>{
     try{
       const d = JSON.parse(r.result);
       if(!Array.isArray(d.clienti)||!Array.isArray(d.preventivi)||!Array.isArray(d.progetti)||!Array.isArray(d.fatture)) throw new Error('struttura');
-      if(!confirm('Importare il backup? I dati attuali verranno sostituiti.')) return;
-      db = d; db.counters = db.counters || {pr:0};
-      migraDati();
+      const nuovo = firmaDb(d).split(','), vecchio = firmaDb(db).split(',');
+      if(!confirm('Importare il backup?\n\nOra: '+vecchio[0]+' clienti, '+vecchio[1]+' fatture, '+vecchio[2]+' preventivi, '+vecchio[3]+' progetti.\nNel file: '+nuovo[0]+' clienti, '+nuovo[1]+' fatture, '+nuovo[2]+' preventivi, '+nuovo[3]+' progetti.\n\nI dati attuali verranno sostituiti'+(utente?' anche sul cloud e sugli altri dispositivi':'')+'. Prima ti scarico una copia di quelli di adesso.')) return;
+      try{ esportaBackup(); }catch(_){ if(!confirm('Non sono riuscito a salvare la copia dei dati attuali. Procedere lo stesso?')) return; }
+      const prima = db;
+      try{
+        // un backup vecchio può non avere il profilo: non azzerare i dati di fatturazione attuali
+        if(!d.profilo || typeof d.profilo !== 'object') d.profilo = prima.profilo;
+        db = d; db.counters = db.counters || {pr:0};
+        migraDati();
+      }catch(err){ db = prima; throw err; }   // se il file è rotto restano i dati di prima, intatti
       salva(); render(); toast('Backup importato');
     }catch(_){ alert('File non valido: deve essere un backup JSON di questo gestionale.'); }
   };
@@ -4485,7 +5061,7 @@ $('#importFile').addEventListener('change', e=>{
 
 /* ---------- sincronizzazione manuale (bottone "Aggiorna adesso" nella scheda account) ---------- */
 window.sincronizzaOra = async function(){
-  if(!supa || !utente){ apriLoginSheet(); return; }
+  if(!accessoOk()){ apriLoginSheet(); return; }
   clearTimeout(pushTimer);
   const ok = modifichePendenti ? await pushCloud() : await pullCloud();
   toast(ok ? 'Sincronizzato' : 'Errore di rete: riprova');
@@ -4507,8 +5083,29 @@ function setSync(stato, titolo){
     err:'Errore di sincronizzazione — dati salvati in locale'
   }[stato];
 }
+/* Le modifiche non ancora inviate sopravvivono alla chiusura dell'app: si ricorda in
+   localStorage la versione del cloud da cui partono (cloudStamp). Alla riapertura il push
+   resta condizionato a quella versione: se nel frattempo un altro dispositivo ha salvato,
+   compare la domanda di conflitto invece di una sovrascrittura silenziosa. */
+const PEND_KEY = 'gestionale_piva_nb_pendenti';
+let versioneDb = 0;   // sale a ogni salvataggio: serve a capire se durante un push è cambiato qualcosa
+function ricordaPendenti(si){
+  if(!lsOk) return;
+  try{
+    if(!si) localStorage.removeItem(PEND_KEY);
+    else if(!localStorage.getItem(PEND_KEY)) localStorage.setItem(PEND_KEY, cloudStamp || 'nessuna');
+  }catch(e){}
+}
+function ripristinaPendenti(){
+  if(!lsOk) return;
+  try{
+    const s = localStorage.getItem(PEND_KEY);
+    if(s && s !== 'nessuna'){ modifichePendenti = true; cloudStamp = s; }
+  }catch(e){}
+}
 function programmaPush(){
-  if(!supa || !utente) return;
+  if(!accessoOk()) return;
+  versioneDb++; ricordaPendenti(true);
   modifichePendenti = true;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(pushCloud, 900);
@@ -4542,16 +5139,40 @@ function datiDiUnAltroAccount(){
 }
 function dbVuoto(){ return { clienti:[], preventivi:[], progetti:[], fatture:[], cantieri:[], listino:[], versamenti:[], counters:{pr:0,xml:0} }; }
 function applicaRemoto(remoto){
-  db = remoto.dati || db;
-  db.counters = db.counters || {pr:0};
-  migraDati();
+  const prima = db;
+  try{
+    // un "dati" non valido (stringa, array, record con null) non deve rimpiazzare il db in memoria
+    if(!remoto.dati || typeof remoto.dati !== 'object' || Array.isArray(remoto.dati)) throw new Error('dati cloud non validi');
+    db = remoto.dati;
+    db.counters = db.counters || {pr:0};
+    migraDati();
+  }catch(e){ db = prima; throw e; }
   cloudStamp = remoto.updated_at;
+  ricordaPendenti(false);   // i dati locali sono stati sostituiti: niente più da inviare
   segnaOwner(utente ? utente.id : '');
   salvaLocale();
   render();
 }
-async function pushCloud(){
-  if(!supa || !utente) return false;
+/* Un solo push alla volta: se ne parte un secondo mentre il primo è in corso (rete lenta)
+   userebbe un cloudStamp ormai vecchio e mostrerebbe un falso conflitto con sé stesso. */
+let pushInCorso = null;
+/* Ogni contatto con il cloud richiede sessione E codice di verifica già inserito. */
+function accessoOk(){ return !!(supa && utente && accessoMfa); }
+function pushCloud(){
+  if(pushInCorso) return pushInCorso;
+  pushInCorso = eseguiPush().then(ok=>{
+    pushInCorso = null;
+    if(modifichePendenti && accessoOk()){
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushCloud, ok ? 0 : 30000);   // altre modifiche arrivate durante il push; dopo un errore si riprova tra 30 s, mai a raffica
+    }
+    return ok;
+  });
+  return pushInCorso;
+}
+async function eseguiPush(){
+  if(!accessoOk()) return false;
+  const versione = versioneDb;
   setSync('sync');
   try{
     // Scrittura condizionata: se cloudStamp è la versione che avevamo letto
@@ -4564,7 +5185,8 @@ async function pushCloud(){
     if(error) throw error;
     if(data && data.length){
       cloudStamp = data[0].updated_at;
-      modifichePendenti = false;
+      modifichePendenti = versioneDb !== versione;
+      if(!modifichePendenti) ricordaPendenti(false);
       segnaOwner(utente.id);
       setSync('ok');
       return true;
@@ -4597,14 +5219,17 @@ async function pushCloud(){
         applicaRemoto(remoto);
       }
     }
-    modifichePendenti = false;
+    modifichePendenti = versioneDb !== versione;
+    if(!modifichePendenti) ricordaPendenti(false);
     segnaOwner(utente.id);
     setSync('ok');
     return true;
-  }catch(e){ setSync('err'); return false; }
+  }catch(e){ console.error('push cloud', e); setSync('err'); return false; }
 }
 async function pullCloud(){
-  if(!supa || !utente) return false;
+  if(!accessoOk()) return false;
+  // pendenti di un altro account (dopo un cambio utente): non si spingono sul cloud del nuovo
+  if(modifichePendenti && datiDiUnAltroAccount()){ modifichePendenti = false; ricordaPendenti(false); cloudStamp = null; }
   if(modifichePendenti){ return pushCloud(); }   // prima metti al sicuro le modifiche locali
   setSync('sync');
   try{
@@ -4645,13 +5270,13 @@ async function pullCloud(){
       await pushCloud();   // primo dispositivo: carica i dati locali sul cloud
     }
     return true;
-  }catch(e){ setSync('err'); return false; }
+  }catch(e){ console.error('pull cloud', e); setSync('err'); return false; }
 }
 function aggiornaCloudUI(){ setSync(utente ? 'ok' : 'off'); }
 
 /* ---------- realtime: il cloud avvisa i dispositivi all'istante ---------- */
 function attivaRealtime(){
-  if(!supa || !utente || canaleRealtime) return;
+  if(!accessoOk() || canaleRealtime) return;
   try{
     canaleRealtime = supa.channel('gestionale-sync')
       .on('postgres_changes',
@@ -4660,11 +5285,9 @@ function attivaRealtime(){
           const nuovo = payload.new;
           // ignora l'eco dei propri salvataggi e non toccare modifiche locali in corso
           if(!nuovo || nuovo.updated_at === cloudStamp || modifichePendenti) return;
-          db = nuovo.dati || db;
-          db.counters = db.counters || {pr:0};
-          migraDati();
-          cloudStamp = nuovo.updated_at;
-          salvaLocale(); render(); setSync('ok');
+          // un evento più vecchio della versione che abbiamo già non deve rimpiazzarla
+          if(cloudStamp && Date.parse(nuovo.updated_at) < Date.parse(cloudStamp)) return;
+          try{ applicaRemoto(nuovo); setSync('ok'); }catch(e){ console.error('realtime', e); setSync('err'); }
         })
       .subscribe();
   }catch(e){ /* se il canale non parte, restano il polling e la rotellina */ }
@@ -4683,6 +5306,7 @@ window.apriLoginSheet = function(){
       <p class="cloud-mail">${esc(utente.email)}</p>
       <p class="cloud-desc" style="margin-top:12px">I dati si sincronizzano automaticamente su tutti i dispositivi dove accedi con questo account.</p>
       <div class="frm">
+        <div class="full"><button type="button" class="btn" onclick="apriSicurezzaMfa()">Verifica in due passaggi</button></div>
         <div class="full"><button type="button" class="btn" onclick="chiudiModal();apriProfilo()">I tuoi dati per fatture${datiProfiloMancanti().length ? ' · da completare' : ''}</button></div>
         <div class="frm-foot">
           <button class="btn danger" onclick="esciCloud()">Esci</button>
@@ -4692,7 +5316,9 @@ window.apriLoginSheet = function(){
       </div>`);
 };
 /* ---------- schermata di blocco: senza accesso l'app non si vede ---------- */
+let gateStato = '';
 function bloccaApp(stato){
+  gateStato = stato;
   document.body.classList.add('bloccato');
   const app = $('#app'); if(app) app.innerHTML = '';   // niente dati nel DOM mentre è bloccata
   chiudiModal();
@@ -4703,6 +5329,20 @@ function bloccaApp(stato){
     c.innerHTML = `<h1 id="gateTitolo">Accesso non disponibile</h1>
       <p class="cloud-desc">Non riesco a verificare l'accesso (sei offline?). Controlla la connessione e riprova.</p>
       <button type="button" class="btn primary" onclick="location.reload()">Riprova</button>`;
+  }else if(stato==='mfa'){
+    c.innerHTML = `<h1 id="gateTitolo">Codice di verifica</h1>
+      <p class="cloud-desc">Apri l'app Codici di verifica (Passwords di Apple) o la tua app di autenticazione e scrivi qui il codice a 6 cifre del gestionale.</p>
+      <form class="frm" onsubmit="verificaCodiceMfa(event)">
+        <div><label for="gateCodice">Codice a 6 cifre</label><input id="gateCodice" type="text" name="codice" required inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]{6,7}"></div>
+        <div class="auth-err" id="authErr" role="alert"></div>
+        <button type="submit" class="btn primary">Verifica</button>
+        <button type="button" class="btn" onclick="esciDalGate()">Esci</button>
+      </form>`;
+    const e = $('#gateCodice'); if(e) e.focus();
+  }else if(stato==='mfa-enroll'){
+    c.innerHTML = `<h1 id="gateTitolo">Attiva la verifica in due passaggi</h1>
+      <p class="cloud-desc" role="status">Preparo il codice…</p>`;
+    preparaFattoreGate();
   }else{
     c.innerHTML = `<h1 id="gateTitolo">Accedi</h1>
       <p class="cloud-desc">Area privata. Per vedere il gestionale devi entrare col tuo account.</p>
@@ -4732,7 +5372,7 @@ window.accedi = async function(ev){
   try{
     const { error } = await supa.auth.signInWithPassword({ email:f.elements.email.value.trim(), password:f.elements.password.value });
     if(error){
-      mostraAuthErr(error.message==='Invalid login credentials' ? 'Email o password errati.' : 'Errore: '+error.message);
+      mostraAuthErr(error.message==='Invalid login credentials' ? 'Email o password errati.' : 'Accesso non riuscito. Riprova tra poco.');
       bt.disabled = false; bt.textContent = 'Accedi';
       return;
     }
@@ -4742,35 +5382,183 @@ window.accedi = async function(ev){
     bt.disabled = false; bt.textContent = 'Accedi';
   }
 };
+/* Dopo "Esci" su questo dispositivo non deve restare nulla di leggibile: i dati sono sul cloud. */
+function cancellaDatiLocali(){
+  try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(OWNER_KEY); localStorage.removeItem(PEND_KEY); }catch(e){}
+  db = dbVuoto(); migraDati(); cloudStamp = null; modifichePendenti = false;
+}
 window.esciCloud = async function(){
-  if(!confirm('Uscire dall\'account? I dati restano salvati su questo dispositivo e sul cloud.')) return;
+  if(!confirm('Uscire dall\'account?\n\nSu questo dispositivo i dati vengono cancellati (restano al sicuro sul cloud) e per rientrare servono password e codice.')) return;
   try{
+    if(modifichePendenti){
+      clearTimeout(pushTimer);
+      const ok = await pushCloud();
+      if(!ok && !confirm('Alcune modifiche non sono ancora arrivate sul cloud e andrebbero perse. Uscire lo stesso?')) return;
+    }
     await supa.auth.signOut();
-    utente = null; cloudStamp = null;
-    aggiornaCloudUI(); chiudiModal(); toast('Disconnesso');
+    utente = null; accessoMfa = false;
+    cancellaDatiLocali(); aggiornaCloudUI(); chiudiModal(); bloccaApp('login');
   }catch(e){ alert('Errore di rete: non sono riuscito a disconnetterti. Riprova.'); }
 };
+/* Rete di sicurezza: un'eccezione non prevista (click, salvataggio, pull) non resti muta. */
+window.addEventListener('error', e=>{ try{ toast('Errore imprevisto: ' + (e.message || '')); }catch(_){} });
+window.addEventListener('unhandledrejection', e=>{ try{ toast('Errore imprevisto: ' + ((e.reason && e.reason.message) || '')); }catch(_){} });
+
+/* ============================================================
+   VERIFICA IN DUE PASSAGGI (TOTP, Supabase Auth)
+   Dopo la password serve il codice a 6 cifre (Passwords di Apple,
+   Authenticator, Bitwarden). Senza il codice l'app non si sblocca e
+   non parte nessun download dei dati. Il fattore si registra al primo
+   accesso; se ne possono tenere due (uno di riserva).
+   ============================================================ */
+let accessoMfa = false;      // vero solo dopo il codice (livello aal2)
+let fattoreInCorso = null;   // fattore appena creato, non ancora confermato
+async function livelloMfa(){
+  const { data, error } = await supa.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(error || !data) return 'errore';
+  if(data.currentLevel === 'aal2') return 'ok';
+  return data.nextLevel === 'aal2' ? 'codice' : 'registra';
+}
+async function avanzaAccesso(){
+  if(!utente) return;
+  let l;
+  try{ l = await livelloMfa(); }catch(e){ l = 'errore'; }
+  if(!utente) return;
+  if(l === 'ok'){
+    const primo = !accessoMfa;
+    accessoMfa = true; fattoreInCorso = null; aggiornaCloudUI(); sbloccaApp();
+    if(primo){ pullCloud(); attivaRealtime(); }
+    return;
+  }
+  accessoMfa = false; disattivaRealtime();
+  if(l === 'codice'){ if(gateStato !== 'mfa') bloccaApp('mfa'); }
+  else if(l === 'registra'){ if(gateStato !== 'mfa-enroll') bloccaApp('mfa-enroll'); }
+  else bloccaApp('offline');
+}
+function soloCifre(v){ return String(v||'').replace(/\D/g,''); }
+window.esciDalGate = async function(){
+  try{ await supa.auth.signOut(); }catch(e){}
+  utente = null; accessoMfa = false; bloccaApp('login');
+};
+window.verificaCodiceMfa = async function(ev){
+  ev.preventDefault();
+  const f = ev.target, bt = f.querySelector('button[type=submit]'), errEl = $('#authErr');
+  if(errEl) errEl.style.display = 'none';
+  const codice = soloCifre(f.elements.codice.value);
+  if(codice.length !== 6){ mostraAuthErr('Il codice ha 6 cifre.'); return; }
+  bt.disabled = true; bt.textContent = 'Verifica…';
+  try{
+    const { data:l } = await supa.auth.mfa.listFactors();
+    let ok = false;
+    for(const fa of ((l && l.totp) || [])){
+      const { error } = await supa.auth.mfa.challengeAndVerify({ factorId:fa.id, code:codice });
+      if(!error){ ok = true; break; }
+    }
+    if(ok){ avanzaAccesso(); return; }
+    mostraAuthErr('Codice non corretto o scaduto. Aspetta il codice nuovo e riprova.');
+  }catch(e){ mostraAuthErr('Errore di rete: controlla la connessione e riprova.'); }
+  bt.disabled = false; bt.textContent = 'Verifica';
+};
+async function creaFattoreTotp(nome){
+  const { data:l } = await supa.auth.mfa.listFactors();
+  for(const fa of ((l && l.all) || [])){ if(fa.status !== 'verified') await supa.auth.mfa.unenroll({ factorId:fa.id }); }
+  const { data, error } = await supa.auth.mfa.enroll({ factorType:'totp', friendlyName: nome+' '+Date.now().toString(36) });
+  if(error) throw error;
+  fattoreInCorso = data.id;
+  return data;
+}
+/* QR e chiave: il QR è un'immagine data: (già consentita dalla CSP), assegnata dal DOM e non scritta nell'HTML */
+function mostraFattore(dati, idQr, idSeg, idApp){
+  const q = document.getElementById(idQr); if(q && typeof dati.totp.qr_code === 'string' && dati.totp.qr_code.indexOf('data:image/svg+xml') === 0) q.src = dati.totp.qr_code;
+  const s = document.getElementById(idSeg); if(s) s.textContent = String(dati.totp.secret || '').replace(/(.{4})/g,'$1 ').trim();
+  const a = document.getElementById(idApp); if(a && typeof dati.totp.uri === 'string' && dati.totp.uri.indexOf('otpauth://') === 0) a.href = dati.totp.uri; else if(a) a.hidden = true;
+}
+const HTML_FATTORE = (idQr, idSeg, idApp, submit, extra) => `
+  <ol class="cloud-desc" style="padding-left:20px;line-height:1.6">
+    <li>Apri <b>Passwords</b> di Apple (o Authenticator, Bitwarden) e aggiungi un codice di verifica.</li>
+    <li>Scansiona il QR, oppure scrivi la chiave a mano.</li>
+    <li>Scrivi qui sotto il codice a 6 cifre che compare.</li>
+  </ol>
+  <img id="${idQr}" alt="Codice QR da scansionare con l'app dei codici" width="180" height="180" style="background:#fff;padding:8px;border-radius:12px;display:block;margin:0 auto 8px">
+  <p class="cloud-desc" style="text-align:center">Chiave: <code id="${idSeg}" style="user-select:all"></code><br><a id="${idApp}" href="#" class="linkino-btn">Apri direttamente nell'app</a></p>
+  <form class="frm" onsubmit="${submit}(event)">
+    <div><label for="${idQr}Cod">Codice a 6 cifre</label><input id="${idQr}Cod" type="text" name="codice" required inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]{6,7}"></div>
+    <div class="auth-err" id="${idQr}Err" role="alert"></div>
+    <button type="submit" class="btn primary">Attiva</button>${extra||''}
+  </form>`;
+async function preparaFattoreGate(){
+  const c = $('#gateCorpo'); if(!c) return;
+  try{
+    const dati = await creaFattoreTotp('Gestionale');
+    c.innerHTML = '<h1 id="gateTitolo">Attiva la verifica in due passaggi</h1><p class="cloud-desc">Da ora, per entrare servono la password <b>e</b> un codice che solo il tuo telefono conosce.</p>'
+      + HTML_FATTORE('gateQr','gateSeg','gateApp','confermaFattoreGate','<button type="button" class="btn" onclick="esciDalGate()">Esci</button>');
+    mostraFattore(dati,'gateQr','gateSeg','gateApp');
+    const e = $('#gateQrCod'); if(e) e.focus();
+  }catch(e){
+    c.innerHTML = '<h1 id="gateTitolo">Non riesco a preparare il codice</h1><p class="cloud-desc">Controlla la connessione e riprova.</p><button type="button" class="btn primary" onclick="bloccaApp(\'mfa-enroll\')">Riprova</button> <button type="button" class="btn" onclick="esciDalGate()">Esci</button>';
+  }
+}
+async function confermaFattore(ev, idQr){
+  ev.preventDefault();
+  const f = ev.target, bt = f.querySelector('button[type=submit]'), err = document.getElementById(idQr+'Err');
+  const codice = soloCifre(f.elements.codice.value);
+  const mostra = m=>{ if(err){ err.textContent = m; err.style.display = 'block'; } };
+  if(codice.length !== 6){ mostra('Il codice ha 6 cifre.'); return false; }
+  bt.disabled = true;
+  try{
+    const { error } = await supa.auth.mfa.challengeAndVerify({ factorId:fattoreInCorso, code:codice });
+    if(error){ mostra('Codice non corretto: controlla che l\'app mostri il codice del gestionale e riprova.'); bt.disabled = false; return false; }
+    return true;
+  }catch(e){ mostra('Errore di rete: riprova.'); bt.disabled = false; return false; }
+}
+window.confermaFattoreGate = async function(ev){ if(await confermaFattore(ev,'gateQr')) avanzaAccesso(); };
+window.apriSicurezzaMfa = async function(){
+  if(!supa || !utente || !accessoMfa) return;
+  let fa = [];
+  try{ const { data } = await supa.auth.mfa.listFactors(); fa = (data && data.totp) || []; }catch(e){ alert('Errore di rete: riprova.'); return; }
+  apriModal(`<h3>Verifica in due passaggi</h3>
+    <p class="cloud-desc">Per entrare servono la password e il codice a 6 cifre. Tieni registrato anche un dispositivo di riserva (un secondo telefono o Bitwarden): se perdi il telefono e non hai la riserva, non entra nessuno, nemmeno tu.</p>
+    <ul style="list-style:none;padding:0;margin:12px 0;display:grid;gap:8px">${fa.map(x=>`<li style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc(String(x.friendly_name||'Dispositivo').replace(/ [a-z0-9]{6,}$/,''))} · dal ${esc(String(x.created_at||'').slice(0,10))}</span>${idValido(x.id) ? `<button class="btn danger" onclick="rimuoviFattoreMfa('${esc(x.id)}')" ${fa.length<2?'disabled title="Serve almeno un dispositivo"':''}>Rimuovi</button>` : ''}</li>`).join('') || '<li class="cloud-desc">Nessun dispositivo registrato.</li>'}</ul>
+    <div class="frm-foot"><button class="btn primary" onclick="aggiungiFattoreMfa()">Aggiungi un dispositivo</button><button class="btn" onclick="chiudiModal()">Chiudi</button></div>`);
+};
+window.rimuoviFattoreMfa = async function(id){
+  if(!idValido(id) || !confirm('Rimuovere questo dispositivo? Con questo codice non si potrà più entrare.')) return;
+  try{
+    const { data:l } = await supa.auth.mfa.listFactors();
+    if(((l && l.totp) || []).length < 2){ alert('Serve almeno un dispositivo registrato: aggiungine un altro prima di rimuovere questo.'); return apriSicurezzaMfa(); }
+    const { error } = await supa.auth.mfa.unenroll({ factorId:id });
+    if(error) throw error;
+    toast('Dispositivo rimosso'); apriSicurezzaMfa();
+  }catch(e){ alert('Non sono riuscito a rimuoverlo: '+(e.message||'errore di rete')); }
+};
+window.aggiungiFattoreMfa = async function(){
+  try{
+    const dati = await creaFattoreTotp('Riserva');
+    apriModal('<h3>Nuovo dispositivo</h3>' + HTML_FATTORE('modQr','modSeg','modApp','confermaFattoreModal','<button type="button" class="btn" onclick="apriSicurezzaMfa()">Annulla</button>'));
+    mostraFattore(dati,'modQr','modSeg','modApp');
+  }catch(e){ alert('Non sono riuscito a preparare il codice: '+(e.message||'errore di rete')); }
+};
+window.confermaFattoreModal = async function(ev){ if(await confermaFattore(ev,'modQr')){ toast('Dispositivo aggiunto'); apriSicurezzaMfa(); } };
 function initCloud(){
+  ripristinaPendenti();
   if(!(window.supabase && window.supabase.createClient)){ setSync('off','Cloud non disponibile (offline)'); bloccaApp('offline'); return; }
-  supa = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+  supa = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth:{ detectSessionInUrl:false, persistSession:true, autoRefreshToken:true } });   // la sessione non si accetta mai da un link
   supa.auth.onAuthStateChange((evento, sessione)=>{
-    const prima = !!utente;
     utente = sessione ? sessione.user : null;
     aggiornaCloudUI();
-    if(utente) sbloccaApp(); else bloccaApp('login');
-    if(utente && !prima){ pullCloud(); attivaRealtime(); }
-    if(!utente) disattivaRealtime();
+    if(!utente){ accessoMfa = false; bloccaApp('login'); disattivaRealtime(); return; }
+    setTimeout(avanzaAccesso, 0);   // mai chiamare Supabase dentro il callback
   });
-  supa.auth.getSession().then(({data})=>{
+  supa.auth.getSession().then(({data, error})=>{
+    if(error && !(data && data.session)){ setSync('err','Sessione non verificabile'); bloccaApp('offline'); return; }
     utente = data.session ? data.session.user : null;
     aggiornaCloudUI();
-    if(utente){ sbloccaApp(); pullCloud(); attivaRealtime(); }
-    else bloccaApp('login');
+    if(utente) avanzaAccesso(); else bloccaApp('login');
   }).catch(()=>{ setSync('err','Errore di connessione al cloud'); bloccaApp('offline'); });
   // quando torni sull'app (es. riapri dal telefono), ricontrolla il cloud
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && utente) pullCloud(); });
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && utente && accessoMfa) pullCloud(); });
   // controllo automatico ogni 60 secondi mentre l'app è aperta
-  setInterval(()=>{ if(!document.hidden && utente) pullCloud(); }, 60000);
+  setInterval(()=>{ if(!document.hidden && utente && accessoMfa) pullCloud(); }, 60000);
 }
 $('#btnCloud').addEventListener('click', ()=>apriLoginSheet());
 
@@ -4790,16 +5578,27 @@ if(!lsOk) $('#bannerMem').style.display='block';
   const _app = document.getElementById('app');
   if(_app && !_app.dataset.tapCard){
     _app.dataset.tapCard = '1';
-    _app.addEventListener('click', e=>{
-      if(!ui.kbCompact) return;
-      if(e.target.closest('button, a, input, select, textarea')) return;   // frecce e simili fanno già il loro
-      const card = e.target.closest('.kbwrap.compact .kcard');
-      if(!card) return;
+    const apriDaCard = card=>{
       const id = card.dataset.id;
       if(!idValido(id)) return;
       if(card.dataset.entity === 'preventivo')    apriFormPreventivo(id);
       else if(card.dataset.entity === 'progetto') apriFormProgetto(id);
       else if(card.dataset.entity === 'fattura')  apriFormFattura(id);
+    };
+    _app.addEventListener('click', e=>{
+      if(!ui.kbCompact) return;
+      if(e.target.closest('button, a, input, select, textarea')) return;   // frecce e simili fanno già il loro
+      const card = e.target.closest('.kbwrap.compact .kcard');
+      if(card) apriDaCard(card);
+    });
+    /* Da tastiera: Invio o Spazio su una scheda (anche in modalità estesa, dove il
+       click non la apre), su un avviso e su una colonna del grafico fanno ciò che
+       fa il tocco. Sui pulsanti dentro la scheda non intervengono. */
+    _app.addEventListener('keydown', e=>{
+      if(e.key!=='Enter' && e.key!==' ') return;
+      const t = e.target;
+      if(t.matches && t.matches('.kcard')){ e.preventDefault(); apriDaCard(t); }
+      else if(t.matches && t.matches('.avviso-item, .chart-mese')){ e.preventDefault(); t.dispatchEvent(new MouseEvent('click',{bubbles:true})); }
     });
   }
 })();
