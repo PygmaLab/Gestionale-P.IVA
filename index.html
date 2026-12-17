@@ -55,65 +55,70 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Gestionale Nick">
 <style>
-/* ============ DESIGN TOKENS — Minimalism & Swiss Style ============
-   Direzione confermata dalla skill ui-ux-pro-max (--domain style →
-   "minimalism-and-swiss-style", data per dashboard e strumenti di lavoro),
-   con la sua nota esplicita: niente gradienti, niente ombre complesse.
-   La definizione la portano i bordi da 1px, non le ombre.
-
-   ENFASI = massimo contrasto col fondo pagina, non "nero".
-   In chiaro la superficie di enfasi è scura, in scuro diventa chiara:
-   una card nera su fondo nero non esiste. Sono --emph-*.
-
-   L'arancione è tornato a fare SOLO l'accento: azioni primarie, link,
-   stato attivo. Mai un fondale. */
+/* ============ DESIGN TOKENS — NUOVA GRAFICA — base ============
+   Palette azzurra "Vetro Crema" (prova C): Dark Azure #00638e, Light Azure #bfd8e3,
+   Onyx #141414. Nomi dei token invariati: tutte le pagine ereditano i nuovi colori.
+   Contrasti calcolati: testo su fondo >= 4,5:1; bianco su #00638e 6,5:1. */
 :root{
-  --bg:#f5f5f3; --card:#ffffff; --ink:#16161a; --muted:#63636a; --line:rgba(22,22,26,.12);   /* muted: >=4,7:1 anche su .btn e badge grigi */
-  --accent:#ff6b1a; --accent-2:#ff8a3d;
-  --accent-ink:#b04300;                       /* arancione leggibile: 5,27 su --bg, 4,77 su .btn, 4,77 su accent-soft (calcolo WCAG) */
-  --on-accent:#16161a;                        /* testo sopra il riempimento arancione: 6,33 su #ff6b1a (il bianco farebbe 2,85) */
-  --accent-soft:rgba(255,107,26,.10);
-  --emph-bg:#16161a; --emph-ink:#f5f5f3;
-  --emph-muted:rgba(245,245,243,.62); --emph-line:rgba(245,245,243,.16);
-  --ok:#11693f; --ok-soft:rgba(21,121,74,.11);
-  --blu:#0a58b3; --blu-soft:rgba(10,99,201,.10);
-  --danger:#b3261b; --danger-soft:rgba(194,45,34,.10);
-  --warn:#8a5200; --warn-soft:rgba(154,91,0,.12);
-  --grigio:#5a5a61; --grigio-soft:rgba(110,110,115,.12);   /* testi di stato: >=4,99 sul proprio -soft */
-  --kb:rgba(22,22,26,.04);
-  --input:rgba(22,22,26,.04);
-  --btn:rgba(22,22,26,.05);
-  --glass:rgba(245,245,243,.86);
-  --shadow:0 1px 2px rgba(22,22,26,.05);
-  --shadow-sm:0 1px 1px rgba(22,22,26,.04);
-  --r-xl:14px; --r-lg:12px; --r-md:10px;
+  --bg:#e9f1f5; --bg-grad:linear-gradient(150deg,#e3eff4 0%,#f4f9fb 48%,#d3e5ed 120%);
+  --card:#ffffff; --ink:#101417; --muted:#44545c; --line:rgba(0,40,60,.14);
+  --accent:#00638e; --accent-2:#2b87ad;
+  --accent-ink:#00638e;
+  --on-accent:#ffffff;                        /* bianco su #00638e: 6,5:1 */
+  --accent-soft:rgba(0,99,142,.10);
+  --emph-bg:#004a6b; --emph-ink:#ffffff;
+  --emph-muted:rgba(255,255,255,.80); --emph-line:rgba(255,255,255,.20);
+  --ok:#0b6b4a; --ok-soft:rgba(11,107,74,.11);
+  --blu:#00638e; --blu-soft:rgba(0,99,142,.10);
+  --danger:#b3261e; --danger-soft:rgba(179,38,30,.10);
+  --warn:#8a5600; --warn-soft:rgba(138,86,0,.12);
+  --grigio:#4a5a62; --grigio-soft:rgba(70,90,100,.12);
+  --kb:rgba(0,40,60,.04);
+  --input:rgba(0,40,60,.05);
+  --btn:rgba(0,60,90,.06);
+  --glass:rgba(233,241,245,.86);
+  --shadow:0 12px 34px -24px rgba(0,60,90,.45);
+  --shadow-sm:0 1px 2px rgba(0,40,60,.08);
+  --r-xl:22px; --r-lg:18px; --r-md:14px;
+  /* usati dalle viste ridisegnate */
+  --card-solid:#ffffff; --hair:rgba(0,40,60,.08);
+  --soft:rgba(0,99,142,.08); --soft2:rgba(191,216,227,.55);
+  --hero:linear-gradient(115deg,#001a26 0%,#004a6b 55%,#00638e 100%);
+  --on-hero:#ffffff; --hero-muted:rgba(255,255,255,.84);
+  --rail-w:96px;
 }
 [data-theme=dark]{
-  --bg:#0e0e10; --card:#1a1a1d; --ink:#f2f2f0; --muted:#98989d; --line:rgba(242,242,240,.14);
-  --accent:#ff8340; --accent-2:#ffa066;
-  --accent-ink:#ff9a62;
-  --on-accent:#16161a;                        /* 7,37 su #ff8340 */
-  --accent-soft:rgba(255,131,64,.14);
-  --emph-bg:#f2f2f0; --emph-ink:#16161a;
-  --emph-muted:rgba(22,22,26,.60); --emph-line:rgba(22,22,26,.14);
-  --ok:#43c98a; --ok-soft:rgba(67,201,138,.14);
-  --blu:#5aa8ff; --blu-soft:rgba(90,168,255,.14);
-  --danger:#ff8277; --danger-soft:rgba(255,111,98,.14);   /* 4,69 anche su riga scaduta */
-  --warn:#e0a54a; --warn-soft:rgba(224,165,74,.14);
-  --grigio:#98989d; --grigio-soft:rgba(152,152,157,.14);
-  --kb:rgba(242,242,240,.05);
-  --input:rgba(242,242,240,.06);
-  --btn:rgba(242,242,240,.08);
-  --glass:rgba(14,14,16,.86);
-  --shadow:0 1px 2px rgba(0,0,0,.4);
-  --shadow-sm:0 1px 1px rgba(0,0,0,.3);
+  --bg:#06141b; --bg-grad:linear-gradient(150deg,#000 0%,#0a1a22 55%,#07303f 120%);
+  --card:#0f1f27; --ink:#f1f6f8; --muted:#a7b8c0; --line:rgba(255,255,255,.14);
+  --accent:#8cc7e4; --accent-2:#bfd8e3;
+  --accent-ink:#8cc7e4;
+  --on-accent:#0b1418;
+  --accent-soft:rgba(140,199,228,.14);
+  --emph-bg:#cfe3ec; --emph-ink:#0b1418;
+  --emph-muted:rgba(11,20,24,.68); --emph-line:rgba(11,20,24,.16);
+  --ok:#7fdcb3; --ok-soft:rgba(127,220,179,.14);
+  --blu:#8cc7e4; --blu-soft:rgba(140,199,228,.14);
+  --danger:#ff9d94; --danger-soft:rgba(255,157,148,.14);
+  --warn:#f2c675; --warn-soft:rgba(242,198,117,.14);
+  --grigio:#a7b8c0; --grigio-soft:rgba(167,184,192,.14);
+  --kb:rgba(255,255,255,.05);
+  --input:rgba(255,255,255,.07);
+  --btn:rgba(255,255,255,.08);
+  --glass:rgba(6,20,27,.86);
+  --shadow:none;
+  --shadow-sm:none;
+  --card-solid:#0f1f27; --hair:rgba(255,255,255,.08);
+  --soft:rgba(191,216,227,.10); --soft2:rgba(191,216,227,.14);
+  --hero:linear-gradient(115deg,#000 0%,#06384c 60%,#00638e 130%);
+  --on-hero:#ffffff; --hero-muted:rgba(255,255,255,.78);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{color-scheme:light dark}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;
-  transition:background .25s,color .25s;
+  background-color:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;
+  color:var(--ink);font-size:15px;line-height:1.45;
+  transition:background-color .25s,color .25s;
 }
 button{font:inherit;cursor:pointer;color:inherit}
 input,select,textarea{font:inherit;color:inherit}
@@ -164,11 +169,30 @@ header{
 #tabbar button:focus-visible,.seg button:focus-visible,.iconbtn:focus-visible,.btn:focus-visible,.icon:focus-visible,.mv:focus-visible,.tgl:focus-visible,.lst-chip:focus-visible,.kb-tabs button:focus-visible,.step button:focus-visible,.info-i:focus-visible,.linkino-btn:focus-visible,.chart-mese:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 #tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
+/* ============ BARRA LATERALE (computer) ============ */
+.seg button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (min-width:769px){
+  header{position:fixed;left:0;top:0;bottom:0;width:var(--rail-w);z-index:50;border-bottom:0;border-right:1px solid var(--line);
+    background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;overflow-y:auto}
+  .topbar{max-width:none;margin:0;padding:18px 10px;flex-direction:column;align-items:center;gap:8px;min-height:100%}
+  .brand{font-size:0;margin-bottom:8px}
+  .brand-mark{height:34px}
+  .seg{flex-direction:column;background:none;padding:0;margin:0;gap:8px;width:100%}
+  .seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;min-height:64px;
+    padding:8px 2px;border-radius:20px;background:var(--soft);font-size:12px;font-weight:600;color:var(--ink)}
+  .seg button.active{background:var(--accent);color:var(--on-accent);box-shadow:none}
+  .top-actions{margin:auto 0 0;flex-direction:column}
+  .iconbtn{width:44px;height:44px;border-radius:50%}
+  .banner-mem{position:fixed;left:var(--rail-w);right:0;top:0;z-index:55}
+  main{max-width:1456px;padding:26px 30px 60px calc(var(--rail-w) + 30px)}
+}
+
 /* ============ LAYOUT ============ */
 main{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
 .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 14px;flex-wrap:wrap}
 .sec-head:first-child{margin-top:4px}
-.sec-head h1,.sec-head h2{font-size:22px;font-weight:800;letter-spacing:-.03em}
+.sec-head h1{font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1.15}
+.sec-head h2{font-size:18px;font-weight:600;letter-spacing:0}
 .sec-head h1:focus,.sec-head h2:focus{outline:none}
 .sec-head .sub{color:var(--muted);font-size:13px;font-weight:500}
 
@@ -851,6 +875,128 @@ body.doc-aperto{overflow:hidden}
 .kbwrap .kb-col[data-stato="Fatto"] .kcard:hover,
 .kbwrap .kb-col[data-stato="Pagata"] .kcard:hover{filter:none;border-style:solid}
 
+/* ============ NUOVA GRAFICA — pagina Oggi (prefisso nx-) ============ */
+.nx-page{display:flex;flex-direction:column;gap:18px;min-width:0}
+.nx-head .nx-eyebrow{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:4px}
+.nx-head h1{font-size:40px;font-weight:400;letter-spacing:-.03em;line-height:1.1}
+.nx-head h1 b{font-weight:600}
+.nx-head h1:focus{outline:none}
+.nx-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px;box-shadow:var(--shadow);min-width:0}
+.nx-card>h2{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:18px;font-weight:600;letter-spacing:0}
+.nx-hero{background:var(--hero);color:var(--on-hero);border-color:transparent}
+.nx-sm{font-size:13px;color:var(--muted)}
+.nx-hero .nx-sm{color:var(--hero-muted)}
+.nx-big{font-size:44px;font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.nx-hrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.nx-hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.nx-hstats>div{background:rgba(255,255,255,.12);border-radius:18px;padding:12px 14px}
+.nx-hstats .v{font-size:22px;font-variant-numeric:tabular-nums;margin-top:2px}
+.nx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.nx-kpi{text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-height:132px}
+.nx-kpi .nx-big{font-size:30px;font-weight:400;margin:8px 0 6px}
+.nx-kpi:hover{border-color:var(--accent)}
+.nx-kpi:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.nx-warnt{color:var(--danger);font-weight:600}
+.nx-grid{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.nx-todo{grid-column:span 7}.nx-cal{grid-column:span 5}
+.nx-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.nx-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.1)}
+.nx-ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14)}
+.nx-ic .ico{width:20px;height:20px}
+.nx-list li.r .nx-ic{background:#6b2420;color:#ffd9d4}
+.nx-list b,.nx-list small{display:block}
+.nx-list b{font-weight:600}
+.nx-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.nx-btn.glass{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.34)}
+.nx-btn:hover{filter:brightness(1.06)}
+.nx-btn:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.nx-hero .nx-btn:focus-visible{outline-color:#fff}
+.nx-count{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:600}
+.nx-hero .nx-count{background:#fff;color:#004a6b}
+.nx-mini{list-style:none}
+.nx-mini li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--hair)}
+.nx-mini li:first-child{border-top:none}
+.nx-mini b,.nx-mini small{display:block}
+.nx-dc{width:46px;text-align:center;border-radius:12px;padding:5px 0;background:var(--soft);line-height:1.1}
+.nx-dc b{display:block;font-size:17px;font-weight:600}
+.nx-dc span{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.nx-eur{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.nx-vuoto{background:var(--soft);border-radius:18px;padding:16px;color:var(--muted);font-size:14px}
+.nx-hero .nx-vuoto{background:rgba(255,255,255,.14);color:#fff}
+@media (max-width:900px){
+  .nx-head h1{font-size:30px}
+  .nx-big{font-size:36px}
+  .nx-grid{display:flex;flex-direction:column}
+  .nx-hstats{grid-template-columns:1fr}
+  .nx-list li{grid-template-columns:auto minmax(0,1fr)}
+  .nx-list li .nx-btn{grid-column:2;justify-self:start}
+}
+
+/* ============ NUOVA GRAFICA — Fatture (prefisso nx-) ============ */
+.nx-head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.nx-hact{display:flex;gap:10px;flex-wrap:wrap}
+.nx-primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.nx-eyebrow .linkino-btn{font-size:inherit}
+.nx-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nx-sum>div{padding:14px 16px;border-radius:var(--r-lg);background:var(--card);border:1px solid var(--line)}
+.nx-sum .v{font-size:24px;font-weight:400;margin-top:2px;font-variant-numeric:tabular-nums}
+.nx-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.nx-search{flex:1 1 220px;min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--muted);min-width:180px}
+.nx-search .ico{width:18px;height:18px;flex:none}
+.nx-search input{border:none;background:transparent;font:inherit;color:var(--ink);width:100%;outline:none;min-height:40px}
+.nx-search:focus-within{outline:2.5px solid var(--accent);outline-offset:2px}
+.nx-select{min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-weight:600}
+.nx-period{display:inline-flex;align-items:center;gap:6px}
+.nx-period b{min-width:110px;text-align:center}
+.nx-chips{display:flex;gap:8px;flex-wrap:wrap}
+.nx-fchip{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13.5px;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.nx-fchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:transparent}
+[data-theme=dark] .nx-fchip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.nx-fchip .n{opacity:.75;font-weight:500}
+.nx-fchip:focus-visible,.nx-select:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.nx-ftwrap{min-width:0}
+.nx-ftab{width:100%;min-width:0;border-collapse:separate;border-spacing:0 8px}   /* min-width:0 annulla il min-width:780px delle tabelle vecchie */
+.nx-ftab th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:0 14px 2px;font-weight:600;background:none;border:0}
+.nx-ftab th.r,.nx-ftab td.c-imp{text-align:right}
+.nx-ftab td{white-space:normal;padding:12px 14px;background:var(--card);vertical-align:middle;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-left:0;border-right:0}
+.nx-ftab td:first-child{border-radius:18px 0 0 18px;border-left:1px solid var(--line)}
+.nx-ftab td:last-child{border-radius:0 18px 18px 0;border-right:1px solid var(--line)}
+.nx-ftab tr[hidden]{display:none}
+.nx-ftab small{display:block;color:var(--muted);font-size:13px}
+.nx-ftab .c-num b{font-weight:600}
+.nx-ftab .c-imp{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nx-ftab .c-imp small{font-weight:400;color:var(--accent-ink)}
+.nx-ftab .late{color:var(--danger);font-weight:600}
+.nx-ftab .c-act{text-align:right}
+.nx-ract{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+.nx-ract .mover{display:inline-flex;gap:4px}
+.nx-ract .linkino{white-space:nowrap}
+.nx-ftab .nx-btn{min-height:44px;padding:0 14px;font-size:13.5px}
+.nx-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.nx-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.nx-chip.ok{background:var(--ok-soft);color:var(--ok)}
+.nx-chip.info{background:var(--blu-soft);color:var(--blu)}
+.nx-chip.bad{background:var(--danger-soft);color:var(--danger)}
+.nx-chip.warn{background:var(--warn-soft);color:var(--warn)}
+.nx-chip.mute{background:var(--grigio-soft);color:var(--grigio)}
+@media (max-width:900px){
+  .nx-sum{grid-template-columns:1fr 1fr}
+  .nx-ftab,.nx-ftab tbody{display:block}
+  .nx-ftab thead{display:none}
+  .nx-ftab tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"num imp" "cli st" "scad scad" "act act";gap:6px 10px;align-items:center;margin-bottom:10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+  .nx-ftab td,.nx-ftab td:first-child,.nx-ftab td:last-child{display:block;padding:0;background:none;border:0;border-radius:0;text-align:left}
+  .nx-ftab .c-num{grid-area:num}.nx-ftab .c-imp{grid-area:imp;text-align:right}.nx-ftab .c-cli{grid-area:cli}
+  .nx-ftab .c-st{grid-area:st;text-align:right}.nx-ftab .c-scad{grid-area:scad}.nx-ftab .c-act{grid-area:act;text-align:left}
+  .nx-ract{justify-content:flex-start}
+}
+
+/* ============ NUOVA GRAFICA — Clienti (prefisso nx-) ============ */
+.nx-page .cgrid{background:none;border:0;border-radius:0;overflow:visible;display:flex;flex-direction:column;gap:10px}
+.nx-page .ccard{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);min-height:72px;padding-left:18px}
+.nx-page .ccard:last-child{border-bottom:1px solid var(--line)}
+.nx-page .ccard::before{border-radius:var(--r-lg) 0 0 var(--r-lg)}
+@media (hover:hover){ .nx-page .ccard:hover{border-color:var(--accent)} }
+
 /* ============ RESPONSIVE ============ */
 @media (max-width:768px){
   .seg{display:none}
@@ -1089,6 +1235,7 @@ const ICO = {
   clip: '<svg class="ico" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a5 5 0 0 1-7.07-7.07l9.19-9.19a3 3 0 1 1 4.24 4.24l-9.2 9.19a1 1 0 0 1-1.41-1.41l8.48-8.49"/></svg>',
   doc: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 2.8h7.5L18.5 7.8v13.4H6z"/><path d="M13.5 2.8v5h5"/><path d="M9 13h6M9 16.5h6"/></svg>',
   warn: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.2"/></svg>',
+  clock: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
   refresh: '<svg class="ico" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.7-6"/><path d="M20 4v5h-5"/></svg>',
   chevL: '<svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   chevR: '<svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
@@ -1824,7 +1971,7 @@ const ui = { view:'dashboard', clienteId:null, cantiereId:null, cantieriChiusi:f
    NAVIGAZIONE (segmented desktop + tab bar mobile)
    ============================================================ */
 function costruisciNav(){
-  $('#segnav').innerHTML = VIEWS.map(v=>`<button data-view="${v.id}" onclick="vai('${v.id}')">${v.label}</button>`).join('');
+  $('#segnav').innerHTML = VIEWS.map(v=>`<button data-view="${v.id}" onclick="vai('${v.id}')">${ICONS[v.id]}<span>${v.label}</span></button>`).join('');
   $('#tabrow').innerHTML = VIEWS.map(v=>`<button data-view="${v.id}" onclick="vai('${v.id}')">${ICONS[v.id]}<span>${v.label}</span></button>`).join('');
 }
 
@@ -1868,6 +2015,7 @@ function render(){
   if(ui.view==='cliente')    app.innerHTML = vClienteDettaglio();
   if(ui.view==='cantiere')   app.innerHTML = vCantiere();
   bindDnD(app);
+  if(NX_VISTE[ui.view]) nxApplicaFiltri();
   try{ window.scrollTo(0,0); }catch(e){}
   ripristinaFocus(_focus);
 }
@@ -1916,56 +2064,72 @@ function vDashboard(){
   const incassatoAnno = somma(pagateAnno, baseIncasso);
   const emessoAnno = somma(emesse.filter(f=>annoDaData(f.dataEmissione)===annoFisc), valoreDoc);
 
+  const ora = new Date().getHours();
+  const saluto = ora<13 ? 'Buongiorno' : ora<18 ? 'Buon pomeriggio' : 'Buonasera';
+  const nome = ((db.profilo && db.profilo.nome) || '').trim().split(/\s+/)[0];
+  const dataEstesa = new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  // Da fare ora: gli avvisi rossi e ambra (scadenze, fatture scadute, soglie...), la stessa logica di sempre
+  const faiOra = generaAvvisi().filter(x=>x.t==='r'||x.t==='a').sort((x,y)=>(x.t==='r'?0:1)-(y.t==='r'?0:1)).slice(0,8);
+  const ETICHETTA_VISTA = {fatture:'Fatture', tasse:'Tasse', preventivi:'Preventivi', progetti:'Progetti', clienti:'Clienti', dashboard:'Apri'};
+  const todoHTML = faiOra.map(x=>`<li class="${x.t}"><span class="nx-ic">${x.t==='r'?ICO.warn:ICO.clock}</span>
+      <div><b>${x.titolo}</b><small>${x.testo}</small></div>
+      <button class="nx-btn glass" onclick="${x.azione || `vai('${x.vista}')`}">${ETICHETTA_VISTA[x.vista]||'Apri'}</button></li>`).join('');
+  // Prossime scadenze: pagamenti fiscali e fatture da incassare, le tre più vicine
+  const o = oggi();
+  const prossime = [
+    ...pagamentiFiscali().filter(x=>!x.inRitardo && x.data>=o).map(x=>({iso:x.data, t:x.titolo, s:'Scadenza fiscale', e:x.importo})),
+    ...db.fatture.filter(f=>f.statoPagamento==='Emessa' && f.scadenzaPagamento && f.scadenzaPagamento>=o)
+      .map(f=>({iso:f.scadenzaPagamento, t:'Scadenza fattura '+f.numero, s:nomeCliente(f.clienteId), e:valoreDoc(f)}))
+  ].sort((a,b)=>a.iso.localeCompare(b.iso)).slice(0,3);
+  const proxHTML = prossime.map(c=>{
+    const g = parseInt(c.iso.slice(8,10),10), m = MESI[parseInt(c.iso.slice(5,7),10)-1].slice(0,3);
+    return `<li><div class="nx-dc"><b>${g}</b><span>${m}</span></div><div><b>${esc(c.t)}</b><small>${esc(c.s)}</small></div><span class="nx-eur">${eur(c.e)}</span></li>`;
+  }).join('');
+
   return `
-  <div class="sec-head"><h1>Dashboard</h1><span class="sub">${fmtData(oggi())}</span></div>
-  <div class="cards">
-    <div class="stat acc hero">
-      <div class="hero-grid">
-        <div>
-          <div class="lbl">Incassato ${annoFisc}</div>
-          <div class="big">${eur(incassatoAnno)}</div>
-          <div class="det">${plurale(pagateAnno.length, 'fattura pagata', 'fatture pagate')} quest'anno</div>
-        </div>
-        <div class="hero-side">
-          <div class="r"><span>Fatturato emesso</span><b>${eur(emessoAnno)}</b></div>
-          <div class="r"><span>Da incassare</span><b>${eur(somma(daIncassare,valoreDoc))}</b></div>
-          <div class="r"><span>Tasse da tenere da parte</span><b>${eur(sd.residuo)}</b></div>
-        </div>
-      </div>
+  <div class="nx-page">
+  <div class="nx-head"><div class="nx-eyebrow">${esc(dataEstesa.charAt(0).toUpperCase()+dataEstesa.slice(1))}</div>
+    <h1>${saluto}${nome?', <b>'+esc(nome)+'</b>':''}</h1></div>
+
+  <section class="nx-card nx-hero" aria-label="Incassato ${annoFisc}">
+    <div class="nx-hrow">
+      <div><div class="nx-sm">Incassato ${annoFisc}</div><div class="nx-big" style="margin-top:8px">${eur(incassatoAnno)}</div></div>
+      <div class="nx-sm">${plurale(pagateAnno.length, 'fattura pagata', 'fatture pagate')} · tassazione per cassa</div>
     </div>
-    <div class="stat">
-      <div class="lbl">Da incassare</div>
-      <div class="big">${eur(somma(daIncassare,valoreDoc))}</div>
-      <div class="det">${daIncassare.length} ${daIncassare.length===1?'fattura':'fatture'}${scadute.length?' · <b style="color:var(--danger)">'+scadute.length+' scadute</b>':''}${daEmettere.length?' · '+daEmettere.length+' da emettere':''}</div>
+    <div class="nx-hstats">
+      <div><div class="nx-sm">Fatturato emesso</div><div class="v">${eur(emessoAnno)}</div></div>
+      <div><div class="nx-sm">Da incassare</div><div class="v">${eur(somma(daIncassare,valoreDoc))}</div></div>
+      <div><div class="nx-sm">Tasse da tenere da parte</div><div class="v">${eur(sd.residuo)}</div></div>
     </div>
-    <div class="stat">
-      <div class="lbl">In trattativa</div>
-      <div class="big">${eur(somma(inviati,p=>p.importo))}</div>
-      <div class="det">${inviati.length} ${inviati.length===1?'preventivo inviato':'preventivi inviati'} · ${bozze.length} in bozza</div>
-    </div>
-    <div class="stat">
-      <div class="lbl">In cantiere</div>
-      <div class="big">${eur(somma(contiAperti,c=>c.totale))}</div>
-      <div class="det">${plurale(cantieriAperti.length,'cantiere aperto','cantieri aperti')}${daQuotare?' · <b style="color:var(--warn)">'+plurale(daQuotare,'voce da quotare','voci da quotare')+'</b>':''}</div>
-    </div>
-    <div class="stat">
-      <div class="lbl">Progetti in corso</div>
-      <div class="big">${eur(somma(inCorso,p=>p.valore))}</div>
-      <div class="det">${inCorso.length} ${inCorso.length===1?'progetto in corso':'progetti in corso'}</div>
-    </div>
-    <div class="stat">
-      <div class="toprow"><div class="lbl">Tasse ${annoFisc}</div><button class="info-i" onclick="apriInfoTasse()" title="Come viene calcolato" aria-label="Come viene calcolata la stima delle tasse">i</button></div>
-      <div class="big">${eur(sd.residuo)}</div>
-      <div class="det">${sd.versato
-        ? 'accantonato '+eur(sd.accantonato)+' · versato '+eur(sd.versato)
-        : 'da tenere da parte · ~'+fmtPerc(db.aliquotaAccantonamento)+'% di ogni incasso'}<button class="linkino-btn" onclick="apriSalvadanaio()">Apri Tasse</button></div>
-    </div>
+  </section>
+
+  <div class="nx-kpis">
+    <button class="nx-card nx-kpi" onclick="vai('fatture')"><span class="nx-sm">Da incassare</span><span class="nx-big">${eur(somma(daIncassare,valoreDoc))}</span>
+      <span class="nx-sm">${plurale(daIncassare.length,'fattura','fatture')}${scadute.length?' · <b class="nx-warnt">'+scadute.length+(scadute.length===1?' scaduta':' scadute')+'</b>':''}${daEmettere.length?' · '+daEmettere.length+' da emettere':''}</span></button>
+    <button class="nx-card nx-kpi" onclick="vai('preventivi')"><span class="nx-sm">In trattativa</span><span class="nx-big">${eur(somma(inviati,p=>p.importo))}</span>
+      <span class="nx-sm">${inviati.length} ${inviati.length===1?'preventivo inviato':'preventivi inviati'} · ${bozze.length} in bozza</span></button>
+    <button class="nx-card nx-kpi" onclick="vai('preventivi')"><span class="nx-sm">In cantiere</span><span class="nx-big">${eur(somma(contiAperti,c=>c.totale))}</span>
+      <span class="nx-sm">${plurale(cantieriAperti.length,'cantiere aperto','cantieri aperti')}${daQuotare?' · <b class="nx-warnt">'+plurale(daQuotare,'voce da quotare','voci da quotare')+'</b>':''}</span></button>
+    <button class="nx-card nx-kpi" onclick="vai('progetti')"><span class="nx-sm">Progetti in corso</span><span class="nx-big">${eur(somma(inCorso,p=>p.valore))}</span>
+      <span class="nx-sm">${inCorso.length} ${inCorso.length===1?'progetto in corso':'progetti in corso'}</span></button>
+    <button class="nx-card nx-kpi" onclick="vai('tasse')"><span class="nx-sm">Tasse ${annoFisc}</span><span class="nx-big">${eur(sd.residuo)}</span>
+      <span class="nx-sm">${sd.versato ? 'accantonato '+eur(sd.accantonato)+' · versato '+eur(sd.versato) : 'da tenere da parte · ~'+fmtPerc(db.aliquotaAccantonamento)+'% di ogni incasso'}</span></button>
+  </div>
+
+  <div class="nx-grid">
+    <section class="nx-card nx-hero nx-todo" aria-label="Da fare ora"><h2>Da fare ora <span class="nx-count">${faiOra.length}</span></h2>
+      ${faiOra.length ? `<ul class="nx-list">${todoHTML}</ul>` : `<div class="nx-vuoto">Tutto fatto per oggi: niente scade e niente da emettere.</div>`}
+    </section>
+    <section class="nx-card nx-cal" aria-label="Prossime scadenze"><h2>Prossime scadenze</h2>
+      <ul class="nx-mini">${proxHTML || '<li><div class="nx-vuoto" style="grid-column:1/-1">Nessuna scadenza in arrivo.</div></li>'}</ul>
+    </section>
   </div>
 
   ${promemoriaHTML()}
-  ${scadenzarioHTML(true)}
-  ${avvisiHTML()}
+  ${nxScadenzarioOggi()}
+  ${avvisiHTML(['r','a'])}
   ${vResoconto()}
+  </div>
   `;
 }
 
@@ -2443,9 +2607,10 @@ function generaAvvisi(){
   if(!out.length) out.push({t:'v',vista:'dashboard',titolo:'Tutto in ordine',testo:'Nessuna azione urgente al momento.'});
   return out;
 }
-function avvisiHTML(){
+function avvisiHTML(escludi){
   const ordine={r:0,a:1,b:2,g:3,v:4};
-  const items=generaAvvisi().sort((x,y)=>ordine[x.t]-ordine[y.t]).slice(0,8);
+  const items=generaAvvisi().filter(x=>!escludi || !escludi.includes(x.t)).sort((x,y)=>ordine[x.t]-ordine[y.t]).slice(0,8);
+  if(!items.length) return '';
   return `<div class="sec-head"><h2>Consigli & promemoria</h2><button class="btn mini" onclick="aggiornaAvvisi()">${ICO.refresh}Aggiorna</button></div>
   <div class="avvisi-list">${items.map(x=>`<div class="avviso-item" role="button" tabindex="0" onclick="${x.azione || `vai('${x.vista}')`}">
     <span class="dot d-${x.t}" aria-hidden="true"></span>
@@ -2608,9 +2773,8 @@ function vTasse(){
   const inPariBollo = bo.residuo <= 0 && bo.dovuto > 0;
 
   return `
-  <div class="sec-head"><h1>Tasse</h1>
-    <span class="sub">anno d'imposta: conta quando incassi, non quando fatturi</span>
-    <button class="btn" onclick="apriInfoTasse()">Aliquote e calcolo</button></div>
+  <div class="nx-head nx-head-row" style="margin-bottom:6px"><div><div class="nx-eyebrow">Anno d'imposta: conta quando incassi, non quando fatturi</div><h1>Tasse</h1></div>
+    <div class="nx-hact"><button class="nx-btn" onclick="apriInfoTasse()">Aliquote e calcolo</button></div></div>
 
   <div class="sd-nav" style="justify-content:flex-start;margin:0 0 14px">
     <button class="btn neutro solo" onclick="cambiaAnnoTasse(-1)" aria-label="Anno precedente">${ICO.chevL}</button>
@@ -2779,16 +2943,27 @@ function vClienti(){
       </span>
     </button>`;
   }).join('');
+  const aperteTutte = db.fatture.filter(f=>f.statoPagamento==='Emessa'||fatturaScaduta(f));
+  const attivi = db.clienti.filter(c=>db.fatture.some(f=>f.clienteId===c.id) || db.progetti.some(p=>p.clienteId===c.id && p.stato==='In corso')).length;
   return `
-  <div class="sec-head"><h1>Clienti</h1><button class="btn primary" onclick="apriFormCliente()">${ICO.plus}Nuovo</button></div>
+  <div class="nx-page">
+  <div class="nx-head nx-head-row"><div><div class="nx-eyebrow">${plurale(db.clienti.length,'cliente','clienti')} in rubrica</div><h1>Clienti</h1></div>
+    <div class="nx-hact"><button class="nx-btn nx-primary" onclick="apriFormCliente()">${ICO.plus}Nuovo cliente</button></div></div>
   ${db.clienti.length ? `
-    <div class="clienti-tools">
-      <input type="search" class="cerca" placeholder="Cerca cliente…" aria-label="Cerca cliente"
-        value="${esc(ui.cercaClienti||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" oninput="cercaClienti(this.value)">
+    <div class="nx-sum">
+      <div><div class="nx-sm">Clienti</div><div class="v">${db.clienti.length}</div><div class="nx-sm">${attivi} con lavori o fatture</div></div>
+      <div><div class="nx-sm">Da incassare</div><div class="v">${eur(somma(aperteTutte,valoreDoc))}</div><div class="nx-sm">${plurale(aperteTutte.length,'fattura','fatture')}</div></div>
+      <div><div class="nx-sm">Scaduto</div><div class="v${aperteTutte.some(fatturaScaduta)?' nx-warnt':''}">${eur(somma(aperteTutte.filter(fatturaScaduta),valoreDoc))}</div><div class="nx-sm">${plurale(aperteTutte.filter(fatturaScaduta).length,'fattura','fatture')}</div></div>
+      <div><div class="nx-sm">Incassato</div><div class="v">${eur(somma(db.fatture.filter(f=>f.statoPagamento==='Pagata'),valoreDoc))}</div><div class="nx-sm">in tutto, su tutti i clienti</div></div>
+    </div>
+    <div class="nx-toolbar">
+      <label class="nx-search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" placeholder="Cerca cliente…" aria-label="Cerca cliente" value="${esc(ui.cercaClienti||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" oninput="cercaClienti(this.value)"></label>
     </div>
     <div class="cgrid">${cards}</div>
-    <div class="twrap" id="clientiNessuno"${visibili?' hidden':''}><div class="vuoto">Nessun cliente corrisponde alla ricerca.</div></div>`
-  : '<div class="twrap"><div class="vuoto">Nessun cliente. Crea il primo!</div></div>'}
+    <div class="nx-vuoto" id="clientiNessuno"${visibili?' hidden':''}>Nessun cliente corrisponde alla ricerca.</div>`
+  : '<div class="nx-vuoto">Nessun cliente. Tocca «Nuovo cliente» per creare il primo.</div>'}
+  </div>
   `;
 }
 /* Filtra le card già a schermo senza ridisegnare la pagina: un render() a ogni
@@ -2966,31 +3141,6 @@ window.muovi = function(entity, id, dir){
 };
 
 /* ---------- PREVENTIVI ---------- */
-function cardPreventivo(p){
-  // "Crea progetto" sempre disponibile, qualunque sia lo stato del preventivo
-  const azione = p.progettoId && getProgetto(p.progettoId)
-    ? '<span class="linkino">'+ICO.check+'progetto collegato</span>'
-    : `<button class="btn mini primary" onclick="creaProgettoDaPreventivo('${p.id}')">${ICO.plus}Crea progetto</button>`;
-  // da preventivo accettato si passa direttamente alla fattura, riportando le voci
-  const azioneFattura = p.stato==='Accettato'
-    ? `<button class="btn mini" onclick="creaFatturaDaPreventivo('${p.id}')">${ICO.plus}Crea fattura</button>` : '';
-  const date = [];
-  if(p.dataInvio) date.push('inviato '+fmtData(p.dataInvio));
-  if(p.validoFino) date.push('valido fino '+fmtData(p.validoFino));
-  return `<div class="kcard" role="button" tabindex="0" aria-label="${esc('Apri preventivo '+p.numero+': '+p.titolo)}" draggable="true" data-id="${p.id}" data-entity="preventivo" data-cerca="${esc(testoCercaKb(p))}">
-    <div class="kcard-top"><span class="num">${esc(p.numero)}</span><span class="kcard-val${p.importo==null?' vuoto':''}">${p.importo==null?'da quotare':eur(p.importo)}</span></div>
-    <div class="kcard-title">${esc(p.titolo)}</div>
-    <div class="kcard-sub">${esc(nomeCliente(p.clienteId))}</div>
-    ${chips(p.servizi)}
-    ${date.length?'<div class="kcard-date">'+date.join(' · ')+'</div>':''}
-    <div class="kcard-actions">${frecce('preventivo',STATI_PREVENTIVO,p.stato,p.id)}${azione}${azioneFattura}<span class="spacer"></span>
-      <button class="icon" onclick="apriDocumento('preventivo','${p.id}')" title="Documento PDF" aria-label="Documento PDF del preventivo ${esc(p.numero)}">${ICO.doc}</button>
-      ${bottoneAllegati('preventivo', p)}
-      <button class="icon" onclick="apriFormPreventivo('${p.id}')" title="Modifica" aria-label="Modifica preventivo ${esc(p.numero)}">${ICO.pen}</button>
-      <button class="icon" onclick="eliminaPreventivo('${p.id}')" title="Elimina" aria-label="Elimina preventivo ${esc(p.numero)}">${ICO.trash}</button>
-    </div>
-  </div>`;
-}
 /* ---------- board compatte + filtro periodo (Preventivi/Progetti/Fatture) ----------
    Compatta (default): schede minimali, senza chip/date/icone — su touch non
    esiste il drag & drop, quindi restano solo le frecce ‹ › e la scheda intera
@@ -3108,96 +3258,11 @@ function kbWrap(kbHtml, conRicerca){
   return '<div class="kbwrap'+(ui.kbCompact ? ' compact' : '')+'">'+kbHtml+'</div>'
     + (conRicerca ? '<div class="twrap" id="kbNessuno" hidden><div class="vuoto">Nessun risultato per la ricerca.</div></div>' : '');
 }
-function vPreventivi(){
-  return `
-  ${sezioneCantieri()}
-  <div class="sec-head"><h1>Preventivi</h1><button class="btn primary" onclick="apriFormPreventivo()">${ICO.plus}Nuovo</button></div>
-  ${kbToolbar('preventivo')}
-  ${kbWrap(kanban('preventivo', STATI_PREVENTIVO, kbFiltra(db.preventivi,'preventivo'), 'stato', cardPreventivo), true)}
-  `;
-}
-
 /* ---------- PROGETTI ---------- */
-function cardProgetto(p){
-  let azione = '';
-  if(p.mensile && p.stato!=='Fatto'){
-    // progetto ricorrente: fattura del mese corrente
-    azione = fatturaDelMese(p, meseKey(new Date()))
-      ? '<span class="linkino">'+ICO.check+'mese fatturato</span>'
-      : `<button class="btn mini primary" onclick="creaFatturaMensile('${p.id}')">${ICO.plus}Fattura del mese</button>`;
-  } else if(p.stato==='Fatto'){
-    azione = db.fatture.some(f=>f.progettoId===p.id)
-      ? '<span class="linkino">'+ICO.check+'fattura collegata</span>'
-      : `<button class="btn mini primary" onclick="creaFatturaDaProgetto('${p.id}')">${ICO.plus}Crea fattura</button>`;
-  }
-  const inRitardo = p.scadenza && p.scadenza < oggi() && p.stato!=='Fatto';
-  return `<div class="kcard" role="button" tabindex="0" aria-label="${esc('Apri progetto: '+p.titolo)}" draggable="true" data-id="${p.id}" data-entity="progetto">
-    <div class="kcard-top"><span>${p.mensile?'<span class="chip mensile">'+ICO.refresh+'Mensile</span>':''}</span><span class="kcard-val${p.valore==null?' vuoto':''}">${p.valore==null?'da definire':eur(p.valore)}${(p.mensile&&p.valore!=null)?'<span style="font-size:12px;color:var(--muted)">/mese</span>':''}</span></div>
-    <div class="kcard-title" style="margin-top:${p.mensile?'7px':'0'}">${esc(p.titolo)}</div>
-    <div class="kcard-sub">${esc(nomeCliente(p.clienteId))}</div>
-    ${chips(p.servizi)}
-    ${p.scadenza?'<div class="kcard-date '+(inRitardo?'rossa':'')+'">scadenza '+fmtData(p.scadenza)+(inRitardo?' '+ICO.warn+'<span class="sr-only">in ritardo</span>':'')+'</div>':''}
-    <div class="kcard-actions">${frecce('progetto',STATI_PROGETTO,p.stato,p.id)}${azione}<span class="spacer"></span>
-      <button class="icon" onclick="apriFormProgetto('${p.id}')" title="Modifica" aria-label="Modifica progetto ${esc(p.titolo)}">${ICO.pen}</button>
-      <button class="icon" onclick="eliminaProgetto('${p.id}')" title="Elimina" aria-label="Elimina progetto ${esc(p.titolo)}">${ICO.trash}</button>
-    </div>
-  </div>`;
-}
-function vProgetti(){
-  return `
-  <div class="sec-head"><h1>Progetti</h1><button class="btn primary" onclick="apriFormProgetto()">${ICO.plus}Nuovo</button></div>
-  ${kbToolbar()}
-  ${kbWrap(kanban('progetto', STATI_PROGETTO, kbFiltra(db.progetti,'progetto'), 'stato', cardProgetto))}
-  `;
-}
 
 /* ---------- FATTURE ---------- */
 function fatturaScaduta(f){
   return f.statoPagamento==='Scaduta' || (f.statoPagamento!=='Pagata' && f.statoPagamento!=='Da emettere' && f.scadenzaPagamento && f.scadenzaPagamento < oggi());
-}
-function cardFattura(f){
-  const acc = accantonare(f);
-  return `<div class="kcard" role="button" tabindex="0" aria-label="${esc('Apri fattura '+f.numero+': '+f.titolo)}" draggable="true" data-id="${f.id}" data-entity="fattura" data-cerca="${esc(testoCercaKb(f))}">
-    <div class="kcard-top"><span class="num">${esc(f.numero)}</span><span class="kcard-val${f.totale==null?' vuoto':''}">${f.totale==null?'da definire':eur(f.totale)}</span></div>
-    <div class="kcard-title">${esc(f.titolo)}</div>
-    <div class="kcard-sub">${esc(nomeCliente(f.clienteId))} · ${esc(f.tipoDoc)}</div>
-    ${f.scadenzaPagamento?'<div class="kcard-date '+(fatturaScaduta(f)?'rossa':'')+'">scad. pagamento '+fmtData(f.scadenzaPagamento)+(fatturaScaduta(f)?' '+ICO.warn+'<span class="sr-only">scaduta</span>':'')+'</div>':''}
-    ${acc?'<div class="kcard-date" style="color:var(--accent-ink);font-weight:600">accantona '+eur(acc)+'</div>':''}
-    <div class="kcard-actions">${frecce('fattura',FLUSSO_FATTURA,f.statoPagamento,f.id)}<span class="spacer"></span>
-      <button class="icon" onclick="apriDocumento('fattura','${f.id}')" title="Documento: PDF e XML" aria-label="Documento PDF e XML della fattura ${esc(f.numero)}">${ICO.doc}</button>
-      ${bottoneAllegati('fattura', f)}
-      <button class="icon" onclick="apriFormFattura('${f.id}')" title="Modifica" aria-label="Modifica fattura ${esc(f.numero)}">${ICO.pen}</button>
-      <button class="icon" onclick="eliminaFattura('${f.id}')" title="Elimina" aria-label="Elimina fattura ${esc(f.numero)}">${ICO.trash}</button>
-    </div>
-  </div>`;
-}
-function scadenzarioHTML(soloAperte){
-  let list = [...db.fatture];
-  if(soloAperte) list = list.filter(f=>f.statoPagamento!=='Pagata');
-  list.sort((a,b)=>{
-    const x=a.scadenzaPagamento||'9999-12-31', y=b.scadenzaPagamento||'9999-12-31';
-    return x<y?-1:x>y?1:0;
-  });
-  if(!list.length) return soloAperte ? '' : '<div class="twrap"><div class="vuoto">Nessuna fattura.</div></div>';
-  const righe = list.map(f=>`<tr class="${fatturaScaduta(f)?'scaduta':''}">
-      <td><b>${esc(f.numero)}</b></td>
-      <td>${esc(f.titolo)}</td>
-      <td>${esc(nomeCliente(f.clienteId))}</td>
-      <td class="euro">${eur(f.totale)}</td>
-      <td>${badge(f.statoPagamento)}</td>
-      <td>${fmtData(f.scadenzaPagamento)}${fatturaScaduta(f)?' '+ICO.warn+'<span class="sr-only">scaduta</span>':''}</td>
-      <td>${fmtData(f.dataIncasso)}</td>
-      <td class="euro">${accantonare(f)?eur(accantonare(f)):'—'}</td>
-      <td style="white-space:nowrap"><button class="icon" onclick="apriDocumento('fattura','${f.id}')" title="Documento: PDF e XML" aria-label="Documento PDF e XML della fattura ${esc(f.numero)}">${ICO.doc}</button>${bottoneAllegati('fattura', f)}<button class="icon" onclick="apriFormFattura('${f.id}')" title="Modifica" aria-label="Modifica fattura ${esc(f.numero)}">${ICO.pen}</button></td>
-    </tr>`).join('');
-  return `
-  <div class="sec-head"><h2>${soloAperte?'Scadenzario — da incassare':'Scadenzario fatture'}</h2><span class="sub">per scadenza di pagamento</span>
-    ${soloAperte ? '' : '<button class="btn" onclick="esportaScadenzarioCSV()">Esporta CSV</button>'}</div>
-  <p class="scroll-hint">Scorri la tabella di lato per vedere tutte le colonne.</p>
-  <div class="twrap scroll-x" role="region" tabindex="0" aria-label="Scadenzario: scorri di lato per le altre colonne"><table>
-    <thead><tr><th>N°</th><th>Titolo</th><th>Cliente</th><th>Totale</th><th>Stato</th><th>Scad. pagamento</th><th>Incasso</th><th>Da accantonare</th><th></th></tr></thead>
-    <tbody>${righe}</tbody>
-  </table></div>`;
 }
 /* ---------- export CSV dello scadenzario, per il commercialista ----------
    Separatore ";" e virgola decimale: è il formato che Excel italiano apre
@@ -3244,14 +3309,220 @@ window.esportaScadenzarioCSV = function(){
   setTimeout(()=>URL.revokeObjectURL(a.href), 500);
   toast('Scadenzario esportato');
 };
+/* ---------- Elenchi a righe con filtri (nuova grafica): Fatture, Preventivi, Progetti ---------- */
+const NX_VISTE = { fatture:{q:'cercaFatture', st:'fatStato'}, preventivi:{q:'cercaPreventivi', st:'prevStato'}, progetti:{q:'cercaProgetti', st:'progStato'} };
+function nxTabella(intest, righe){
+  return `<div class="nx-ftwrap"><table class="nx-ftab"><thead><tr>${intest.map((h,i)=>'<th'+(i===4?' class="r"':'')+'>'+(h||'<span class="sr-only">Azioni</span>')+'</th>').join('')}</tr></thead>
+    <tbody>${righe.join('')}</tbody></table></div>`;
+}
+/* testata comune: ricerca + (facoltativo) periodo + filtri per stato */
+function nxToolbar(vista, placeholder, chipDefs){
+  const k = NX_VISTE[vista];
+  const modes = [['tutto','Tutto'],['mese','Mese'],['trimestre','Trimestre'],['semestre','Semestre'],['anno','Anno']];
+  const sel = modes.map(([v,l])=>'<option value="'+v+'"'+(v===ui.kbMode?' selected':'')+'>'+l+'</option>').join('');
+  const nav = ui.kbMode !== 'tutto'
+    ? `<span class="nx-period"><button class="nx-btn" onclick="kbNav(-1)" aria-label="Periodo precedente" style="min-width:44px;padding:0">${ICO.chevL}</button>
+        <b>${kbLabel(ui.kbMode, ui.kbY, ui.kbM)}</b>
+        <button class="nx-btn" onclick="kbNav(1)" aria-label="Periodo successivo" style="min-width:44px;padding:0">${ICO.chevR}</button>
+        <button class="nx-btn" onclick="kbOggi()">Oggi</button></span>` : '';
+  const attivo = ui[k.st] || 'tutte';
+  const chip = ([v,l]) => `<button type="button" class="nx-fchip" data-f="${esc(v)}" aria-pressed="${attivo===v}" onclick="nxFiltro('${esc(v)}')">${l} <span class="n">0</span></button>`;
+  return `<div class="nx-toolbar">
+      <label class="nx-search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" placeholder="${placeholder}" aria-label="${placeholder.replace('…','')}" value="${esc(ui[k.q]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" oninput="nxCerca(this.value)"></label>
+      <select class="nx-select" onchange="kbSetMode(this.value)" aria-label="Filtro periodo">${sel}</select>${nav}
+    </div>
+    <div class="nx-chips" role="group" aria-label="Filtra per stato">${chipDefs.map(chip).join('')}</div>`;
+}
+const nxSumBox = (titolo, valore, sotto, rosso) => `<div><div class="nx-sm">${titolo}</div><div class="v${rosso?' nx-warnt':''}">${valore}</div><div class="nx-sm">${sotto}</div></div>`;
+const nxAzioni = html => `<div class="nx-ract">${html}</div>`;
+/* filtri senza ridisegnare la pagina (un render a ogni tasto chiuderebbe la tastiera sul telefono) */
+function nxApplicaFiltri(){
+  const k = NX_VISTE[ui.view]; if(!k) return;
+  const q = normCerca((ui[k.q]||'').trim()), fs = ui[k.st] || 'tutte';
+  const righe = [...document.querySelectorAll('#app .nx-ftab tbody tr')];
+  const conta = {tutte:0};
+  righe.forEach(tr=>{
+    const okCerca = !q || (tr.dataset.cerca||'').includes(q);
+    tr.dataset.okc = okCerca ? '1' : '';
+    if(okCerca){ conta.tutte++; conta[tr.dataset.stato] = (conta[tr.dataset.stato]||0)+1; }
+  });
+  let visibili = 0;
+  righe.forEach(tr=>{
+    const ok = tr.dataset.okc && (fs==='tutte' || tr.dataset.stato===fs);
+    tr.hidden = !ok; if(ok) visibili++;
+  });
+  document.querySelectorAll('#app .nx-fchip').forEach(b=>{
+    const v = b.dataset.f; b.setAttribute('aria-pressed', String(v===fs));
+    const n = b.querySelector('.n'); if(n) n.textContent = conta[v]||0;
+  });
+  const nessuna = document.getElementById('nxNessuna');
+  if(nessuna) nessuna.hidden = !righe.length || visibili>0;
+}
+window.nxCerca = function(v){ const k = NX_VISTE[ui.view]; if(!k) return; ui[k.q] = v; nxApplicaFiltri(); };
+window.nxFiltro = function(v){ const k = NX_VISTE[ui.view]; if(!k) return; ui[k.st] = v; nxApplicaFiltri(); };
+const nxVuoto = testo => `<div class="nx-vuoto">${testo}</div><div class="nx-vuoto" id="nxNessuna" hidden>Niente corrisponde ai filtri.</div>`;
+const nxNessunaMsg = '<div class="nx-vuoto" id="nxNessuna" hidden>Niente corrisponde ai filtri.</div>';
+
+/* ---- Fatture ---- */
+function statoFatturaVisto(f){ return (fatturaScaduta(f) && f.statoPagamento!=='Scaduta') ? 'Scaduta' : f.statoPagamento; }
+const CLASSE_CHIP_FATTURA = {'Pagata':'ok', 'Emessa':'info', 'Scaduta':'bad', 'Da emettere':'mute'};
+function nxRigaFattura(f){
+  const st = statoFatturaVisto(f), sc = st==='Scaduta', acc = accantonare(f);
+  const azione = f.statoPagamento==='Da emettere'
+    ? `<button class="nx-btn" onclick="nxCambiaStato('${f.id}','Emessa')">Emetti</button>`
+    : f.statoPagamento!=='Pagata' ? `<button class="nx-btn" onclick="nxCambiaStato('${f.id}','Pagata')">Segna pagata</button>` : '';
+  const scad = f.statoPagamento==='Pagata'
+    ? (f.dataIncasso ? 'incassata il '+fmtData(f.dataIncasso) : '—')
+    : f.scadenzaPagamento ? '<span class="'+(sc?'late':'')+'">scade il '+fmtData(f.scadenzaPagamento)+(sc?' '+ICO.warn+'<span class="sr-only">scaduta</span>':'')+'</span>' : '—';
+  return `<tr data-stato="${esc(st)}" data-cerca="${esc(testoCercaKb(f))}">
+    <td class="c-num"><b>${esc(f.numero)}</b><small>${esc(f.titolo)}</small></td>
+    <td class="c-cli">${esc(nomeCliente(f.clienteId))}<small>${esc(f.tipoDoc||'')}</small></td>
+    <td class="c-scad">${scad}</td>
+    <td class="c-st"><span class="nx-chip ${CLASSE_CHIP_FATTURA[st]||'mute'}">${esc(st)}</span></td>
+    <td class="c-imp">${f.totale==null?'da definire':eur(f.totale)}${acc?'<small>accantona '+eur(acc)+'</small>':''}</td>
+    <td class="c-act">${nxAzioni(azione+`<button class="icon" onclick="apriDocumento('fattura','${f.id}')" title="Documento: PDF e XML" aria-label="Documento PDF e XML della fattura ${esc(f.numero)}">${ICO.doc}</button>${bottoneAllegati('fattura', f)}<button class="icon" onclick="apriFormFattura('${f.id}')" title="Modifica" aria-label="Modifica fattura ${esc(f.numero)}">${ICO.pen}</button><button class="icon" onclick="eliminaFattura('${f.id}')" title="Elimina" aria-label="Elimina fattura ${esc(f.numero)}">${ICO.trash}</button>`)}</td>
+  </tr>`;
+}
+const INTEST_FATTURE = ['Fattura','Cliente','Scadenza','Stato','Importo',''];
+function nxTabellaFatture(list){ return nxTabella(INTEST_FATTURE, list.map(nxRigaFattura)); }
+/* ordine: prima da incassare (per scadenza), poi da emettere, poi le pagate (le più recenti in alto) */
+function ordineFatture(a, b){
+  const rango = f => f.statoPagamento==='Pagata' ? 2 : f.statoPagamento==='Da emettere' ? 1 : 0;
+  if(rango(a)!==rango(b)) return rango(a)-rango(b);
+  if(rango(a)===2) return (b.dataIncasso||'').localeCompare(a.dataIncasso||'');
+  return (a.scadenzaPagamento||'9999-12-31').localeCompare(b.scadenzaPagamento||'9999-12-31');
+}
 function vFatture(){
+  const lista = [...kbFiltra(db.fatture, 'fattura')].sort(ordineFatture);   // copia: sort() non deve riordinare db
+  const emesse = lista.filter(f=>f.statoPagamento!=='Da emettere');
+  const aperte = lista.filter(f=>f.statoPagamento==='Emessa'||fatturaScaduta(f));
+  const scadute = lista.filter(fatturaScaduta);
+  const pagate = lista.filter(f=>f.statoPagamento==='Pagata');
   return `
-  <div class="sec-head"><h1>Fatture</h1>
-    <span class="sub"><button class="linkino-btn" onclick="apriImpostazioniSdI()">Fatturazione elettronica: invio n. ${prog5(db.counters.xml||0)}</button></span>
-    <button class="btn primary" onclick="apriFormFattura()">${ICO.plus}Nuova</button></div>
-  ${kbToolbar('fattura')}
-  ${kbWrap(kanban('fattura', STATI_FATTURA, kbFiltra(db.fatture,'fattura'), 'statoPagamento', cardFattura), true)}
-  ${scadenzarioHTML(false)}
+  <div class="nx-page">
+    <div class="nx-head nx-head-row">
+      <div><div class="nx-eyebrow">Fatturazione elettronica: <button class="linkino-btn" onclick="apriImpostazioniSdI()">invio n. ${prog5(db.counters.xml||0)}</button></div>
+        <h1>Fatture</h1></div>
+      <div class="nx-hact"><button class="nx-btn" onclick="esportaScadenzarioCSV()">Esporta CSV</button>
+        <button class="nx-btn nx-primary" onclick="apriFormFattura()">${ICO.plus}Nuova fattura</button></div>
+    </div>
+    <div class="nx-sum">
+      ${nxSumBox('Emesse', eur(somma(emesse,valoreDoc)), plurale(emesse.length,'fattura','fatture'))}
+      ${nxSumBox('Da incassare', eur(somma(aperte,valoreDoc)), plurale(aperte.length,'fattura','fatture'))}
+      ${nxSumBox('Scadute', eur(somma(scadute,valoreDoc)), plurale(scadute.length,'fattura','fatture'), scadute.length)}
+      ${nxSumBox('Incassate', eur(somma(pagate,valoreDoc)), plurale(pagate.length,'fattura','fatture'))}
+    </div>
+    ${nxToolbar('fatture','Cerca per numero, titolo o cliente…',[['tutte','Tutte'],['Da emettere','Da emettere'],['Emessa','In attesa'],['Scaduta','Scadute'],['Pagata','Pagate']])}
+    ${lista.length ? nxTabellaFatture(lista)+nxNessunaMsg : nxVuoto('Nessuna fattura in questo periodo. Tocca «Nuova fattura» per crearne una, oppure cambia il periodo qui sopra.')}
+  </div>
+  `;
+}
+/* Emetti / Segna pagata: chiede conferma, perché cambia i conti delle tasse. La data si corregge da Modifica. */
+window.nxCambiaStato = function(id, stato){
+  const f = db.fatture.find(x=>x.id===id); if(!f) return;
+  const msg = stato==='Pagata'
+    ? 'Segnare la fattura '+f.numero+' come pagata con data di incasso oggi ('+fmtData(oggi())+')?\n\nL\'incasso entra nel calcolo delle tasse dell\'anno. Potrai correggere la data da «Modifica».'
+    : 'Segnare la fattura '+f.numero+' come emessa oggi ('+fmtData(oggi())+'), con scadenza a 30 giorni?\n\nPotrai correggere le date da «Modifica».';
+  if(!confirm(msg)) return;
+  spostaStato('fattura', id, stato);
+  toast(stato==='Pagata' ? 'Fattura segnata come pagata' : 'Fattura segnata come emessa');
+};
+/* Scadenzario nella home: le fatture ancora da incassare, stessa riga della pagina Fatture */
+function nxScadenzarioOggi(){
+  const list = db.fatture.filter(f=>f.statoPagamento!=='Pagata').sort(ordineFatture);
+  if(!list.length) return '';
+  return `<section class="nx-card" aria-label="Scadenzario: fatture da incassare"><h2>Scadenzario: da incassare <span class="nx-count">${list.length}</span></h2>${nxTabellaFatture(list)}</section>`;
+}
+
+/* ---- Preventivi ---- */
+const CLASSE_CHIP_PREV = {'Bozza':'mute', 'Inviato':'info', 'Accettato':'ok', 'Rifiutato':'bad', 'Scaduto':'warn'};
+function nxRigaPreventivo(p){
+  const progetto = p.progettoId && getProgetto(p.progettoId)
+    ? '<span class="linkino">'+ICO.check+'progetto collegato</span>'
+    : `<button class="nx-btn" onclick="creaProgettoDaPreventivo('${p.id}')">Crea progetto</button>`;
+  const fattura = p.stato==='Accettato' ? `<button class="nx-btn" onclick="creaFatturaDaPreventivo('${p.id}')">Crea fattura</button>` : '';
+  const date = [];
+  if(p.dataInvio) date.push('inviato il '+fmtData(p.dataInvio));
+  if(p.validoFino) date.push('valido fino al '+fmtData(p.validoFino));
+  const serv = (p.servizi||[]).join(', ');
+  return `<tr data-stato="${esc(p.stato)}" data-cerca="${esc(testoCercaKb(p))}">
+    <td class="c-num"><b>${esc(p.numero)}</b><small>${esc(p.titolo)}</small></td>
+    <td class="c-cli">${esc(nomeCliente(p.clienteId))}${serv?'<small>'+esc(serv)+'</small>':''}</td>
+    <td class="c-scad">${date.length?date.map(esc).join('<br>'):'—'}</td>
+    <td class="c-st"><span class="nx-chip ${CLASSE_CHIP_PREV[p.stato]||'mute'}">${esc(p.stato)}</span></td>
+    <td class="c-imp">${p.importo==null?'da quotare':eur(p.importo)}</td>
+    <td class="c-act">${nxAzioni(frecce('preventivo',STATI_PREVENTIVO,p.stato,p.id)+progetto+fattura+`<button class="icon" onclick="apriDocumento('preventivo','${p.id}')" title="Documento PDF" aria-label="Documento PDF del preventivo ${esc(p.numero)}">${ICO.doc}</button>${bottoneAllegati('preventivo', p)}<button class="icon" onclick="apriFormPreventivo('${p.id}')" title="Modifica" aria-label="Modifica preventivo ${esc(p.numero)}">${ICO.pen}</button><button class="icon" onclick="eliminaPreventivo('${p.id}')" title="Elimina" aria-label="Elimina preventivo ${esc(p.numero)}">${ICO.trash}</button>`)}</td>
+  </tr>`;
+}
+function vPreventivi(){
+  const rango = {Inviato:0, Bozza:1, Accettato:2, Scaduto:3, Rifiutato:4};
+  const lista = [...kbFiltra(db.preventivi,'preventivo')].sort((a,b)=>(rango[a.stato]-rango[b.stato]) || (b.dataInvio||'').localeCompare(a.dataInvio||''));
+  const per = st => lista.filter(p=>p.stato===st), tot = l => somma(l,p=>p.importo||0);
+  const chiusi = lista.filter(p=>p.stato==='Rifiutato'||p.stato==='Scaduto');
+  return `
+  <div class="nx-page">
+    <div class="nx-head nx-head-row">
+      <div><div class="nx-eyebrow">${plurale(lista.length,'preventivo','preventivi')}</div><h1>Preventivi</h1></div>
+      <div class="nx-hact"><button class="nx-btn nx-primary" onclick="apriFormPreventivo()">${ICO.plus}Nuovo preventivo</button></div>
+    </div>
+    <div class="nx-sum">
+      ${nxSumBox('In bozza', eur(tot(per('Bozza'))), plurale(per('Bozza').length,'preventivo','preventivi'))}
+      ${nxSumBox('Inviati', eur(tot(per('Inviato'))), plurale(per('Inviato').length,'preventivo','preventivi'))}
+      ${nxSumBox('Accettati', eur(tot(per('Accettato'))), plurale(per('Accettato').length,'preventivo','preventivi'))}
+      ${nxSumBox('Rifiutati o scaduti', eur(tot(chiusi)), plurale(chiusi.length,'preventivo','preventivi'))}
+    </div>
+    ${nxToolbar('preventivi','Cerca per numero, titolo o cliente…',[['tutte','Tutti'],['Bozza','Bozza'],['Inviato','Inviati'],['Accettato','Accettati'],['Rifiutato','Rifiutati'],['Scaduto','Scaduti']])}
+    ${lista.length ? nxTabella(['Preventivo','Cliente','Date','Stato','Importo',''], lista.map(nxRigaPreventivo))+nxNessunaMsg : nxVuoto('Nessun preventivo in questo periodo. Tocca «Nuovo preventivo» per crearne uno, oppure cambia il periodo qui sopra.')}
+    ${sezioneCantieri()}
+  </div>
+  `;
+}
+
+/* ---- Progetti ---- */
+const CLASSE_CHIP_PROG = {'Non iniziato':'mute', 'In corso':'info', 'Fatto':'ok'};
+function nxRigaProgetto(p){
+  let azione = '';
+  if(p.mensile && p.stato!=='Fatto'){
+    azione = fatturaDelMese(p, meseKey(new Date()))
+      ? '<span class="linkino">'+ICO.check+'mese fatturato</span>'
+      : `<button class="nx-btn" onclick="creaFatturaMensile('${p.id}')">Fattura del mese</button>`;
+  } else if(p.stato==='Fatto'){
+    azione = db.fatture.some(f=>f.progettoId===p.id)
+      ? '<span class="linkino">'+ICO.check+'fattura collegata</span>'
+      : `<button class="nx-btn" onclick="creaFatturaDaProgetto('${p.id}')">Crea fattura</button>`;
+  }
+  const inRitardo = p.scadenza && p.scadenza < oggi() && p.stato!=='Fatto';
+  const serv = (p.servizi||[]).join(', ');
+  return `<tr data-stato="${esc(p.stato)}" data-cerca="${esc(normCerca([p.titolo, nomeCliente(p.clienteId)].join(' ')))}">
+    <td class="c-num"><b>${esc(p.titolo)}</b>${p.mensile?'<small>'+ICO.refresh+' mensile</small>':''}</td>
+    <td class="c-cli">${esc(nomeCliente(p.clienteId))}${serv?'<small>'+esc(serv)+'</small>':''}</td>
+    <td class="c-scad">${p.scadenza?'<span class="'+(inRitardo?'late':'')+'">scade il '+fmtData(p.scadenza)+(inRitardo?' '+ICO.warn+'<span class="sr-only">in ritardo</span>':'')+'</span>':'—'}</td>
+    <td class="c-st"><span class="nx-chip ${CLASSE_CHIP_PROG[p.stato]||'mute'}">${esc(p.stato)}</span></td>
+    <td class="c-imp">${p.valore==null?'da definire':eur(p.valore)+(p.mensile?'<small>al mese</small>':'')}</td>
+    <td class="c-act">${nxAzioni(frecce('progetto',STATI_PROGETTO,p.stato,p.id)+azione+`<button class="icon" onclick="apriFormProgetto('${p.id}')" title="Modifica" aria-label="Modifica progetto ${esc(p.titolo)}">${ICO.pen}</button><button class="icon" onclick="eliminaProgetto('${p.id}')" title="Elimina" aria-label="Elimina progetto ${esc(p.titolo)}">${ICO.trash}</button>`)}</td>
+  </tr>`;
+}
+function vProgetti(){
+  const rango = {'In corso':0, 'Non iniziato':1, 'Fatto':2};
+  const lista = [...kbFiltra(db.progetti,'progetto')].sort((a,b)=>(rango[a.stato]-rango[b.stato]) || (a.scadenza||'9999').localeCompare(b.scadenza||'9999'));
+  const per = st => lista.filter(p=>p.stato===st), tot = l => somma(l,p=>p.valore||0);
+  const ritardo = lista.filter(p=>p.scadenza && p.scadenza<oggi() && p.stato!=='Fatto');
+  return `
+  <div class="nx-page">
+    <div class="nx-head nx-head-row">
+      <div><div class="nx-eyebrow">${plurale(lista.length,'progetto','progetti')}</div><h1>Progetti</h1></div>
+      <div class="nx-hact"><button class="nx-btn nx-primary" onclick="apriFormProgetto()">${ICO.plus}Nuovo progetto</button></div>
+    </div>
+    <div class="nx-sum">
+      ${nxSumBox('Non iniziati', eur(tot(per('Non iniziato'))), plurale(per('Non iniziato').length,'progetto','progetti'))}
+      ${nxSumBox('In corso', eur(tot(per('In corso'))), plurale(per('In corso').length,'progetto','progetti'))}
+      ${nxSumBox('In ritardo', plurale(ritardo.length,'progetto','progetti'), 'oltre la scadenza', ritardo.length)}
+      ${nxSumBox('Fatti', eur(tot(per('Fatto'))), plurale(per('Fatto').length,'progetto','progetti'))}
+    </div>
+    ${nxToolbar('progetti','Cerca per titolo o cliente…',[['tutte','Tutti'],['Non iniziato','Non iniziati'],['In corso','In corso'],['Fatto','Fatti']])}
+    ${lista.length ? nxTabella(['Progetto','Cliente','Scadenza','Stato','Valore',''], lista.map(nxRigaProgetto))+nxNessunaMsg : nxVuoto('Nessun progetto in questo periodo. Tocca «Nuovo progetto» per crearne uno, oppure cambia il periodo qui sopra.')}
+  </div>
   `;
 }
 
